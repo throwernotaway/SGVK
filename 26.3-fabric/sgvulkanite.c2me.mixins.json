@@ -1,0 +1,12 @@
+{
+  "required": false,
+  "package": "mobius.sgvulkanite.mixin.c2me",
+  "plugin": "mobius.sgvulkanite.mixin.c2me.C2meMixins",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "C2meFeatureOrderMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

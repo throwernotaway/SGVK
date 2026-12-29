@@ -1,0 +1,18 @@
+#version 450
+layout(local_size_x = 64) in;
+
+layout(std430, binding = 0) readonly buffer Counts { uint listCounts[]; };
+layout(std430, binding = 1) writeonly buffer Dispatch { uint dispatches[]; };
+
+layout(push_constant) uniform Push {
+    uvec4 counts;
+};
+
+void main() {
+    uint a = gl_GlobalInvocationID.x;
+    if (a >= counts.x) return;
+    uint groups = (listCounts[counts.y + a] + counts.z - 1u) / counts.z;
+    dispatches[a * 3u] = min(groups, 65535u);
+    dispatches[a * 3u + 1u] = groups == 0u ? 0u : (groups + 65534u) / 65535u;
+    dispatches[a * 3u + 2u] = 1u;
+}

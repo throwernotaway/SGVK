@@ -1,0 +1,230 @@
+
+
+
+
+layout(local_size_x = 32) in;
+layout(triangles, max_vertices = 64, max_primitives = 32) out;
+
+layout(std430, binding = 2) readonly buffer VisibleIn { uvec4 visibleIn[]; };
+layout(std430, binding = 9) readonly buffer Masks { uvec4 masks[]; };
+#ifdef MESH_TASK
+#include <sgvulkanite:idtask.glsl>
+#else
+
+layout(std430, binding = 3) readonly buffer ListArgs { uint earlyIndexCount; };
+layout(std430, binding = 12) readonly buffer ListArgs2 { uint lateIndexCount; };
+#ifdef MESH_VULKAN
+layout(push_constant) uniform Push {
+    uvec4 listMode;
+};
+#else
+uniform uvec4 listMode;
+#endif
+#endif
+
+#ifndef MESH_VULKAN
+layout(std140) uniform LodIds {
+    ivec4 IdArena;
+};
+#else
+layout(std140, binding = 13) uniform LodIds {
+    ivec4 IdArena;
+};
+#endif
+
+uniform usamplerBuffer ModelData;
+
+MESH_VERTEX_BLOCK
+
+MESH_LOC(0) out LodVert {
+    vec2 cellUV;
+    float texV;
+    vec2 tileLocal;
+} lodVert[];
+
+MESH_LOC(3) PERPRIM out LodPrim {
+    flat uint quadSlot;
+    flat uint faceTile;
+    flat ivec4 maskTile;
+    flat uvec2 maskBits;
+} lodPrim[];
+
+const vec3 NORMALS[6] = vec3[](vec3(0, -1, 0), vec3(0, 1, 0), vec3(0, 0, -1), vec3(0, 0, 1), vec3(-1, 0, 0), vec3(1, 0, 0));
+
+vec4 sAGnPrivYn(ivec3 base, vec3 rest) {
+    ivec3 big = (base >> 14) << 14;
+    vec4 coarse = vec4(vec3(big), 0.0);
+    return FarHigh * coarse + (FarFull - FarHigh) * coarse + FarFull * vec4(vec3(base - big) + rest, 1.0);
+}
+
+uvec2 findMask(int level, int tx, int tz) {
+    uint h = (uint(tx) * 73856093u ^ uint(tz) * 19349663u ^ uint(level) * 83492791u) & 4095u;
+    for (int i = 0; i < 32; i++) {
+        uvec4 e = masks[h];
+        if (e.z == 0u) return uvec2(0u);
+        if (int(e.x) == tx && int(e.y) == tz && (e.z & 255u) == uint(level + 1)) return uvec2((e.z >> 8) & 0xFFFu, e.w);
+        h = (h + 1u) & 4095u;
+    }
+    return uvec2(0u);
+}
+
+void main() {
+    uint lane = gl_LocalInvocationID.x;
+    uint quad = lane >> 1;
+    uint half_ = lane & 1u;
+#ifdef MESH_TASK
+    uint first = payload.base + gl_WorkGroupID.x * 16u;
+    uint total = payload.count;
+    uint wgFirst = gl_WorkGroupID.x * 16u;
+#else
+    uint earlyQuads = earlyIndexCount / 6u;
+    uint start = listMode.x == 1u ? earlyQuads : 0u;
+    uint total = listMode.x == 1u ? lateIndexCount / 6u : earlyQuads + lateIndexCount / 6u;
+    uint wgFirst = (gl_WorkGroupID.y * 65535u + gl_WorkGroupID.x) * 16u;
+    uint first = start + wgFirst;
+#endif
+    uint count = total > wgFirst ? min(total - wgFirst, 16u) : 0u;
+    MESH_COUNT(count * 4u, count * 2u);
+    if (quad >= count) {
+        return;
+    }
+    uint slot = first + quad;
+    uvec4 Quad = visibleIn[slot];
+
+    uint w2 = Quad.z;
+    bool ghost = scxFollSAC(Quad.x) || LodTexture.y > 0.5;
+    int y = int(w2 & 0x3FFFu) - 4096;
+    uint face = (w2 >> 14) & 7u;
+    float width = float((w2 >> 17) & 31u) + 1.0;
+    float height = float((w2 >> 22) & 31u) + 1.0;
+    int level = int((w2 >> 27) & 31u);
+    float stride = float(1 << level);
+    uint model = Quad.w & 0x3FFFu;
+
+    int row = int(model) * 3;
+    uvec4 m0 = texelFetch(ModelData, row);
+    uvec4 m1 = texelFetch(ModelData, row + 1);
+    uvec4 m2 = texelFetch(ModelData, row + 2);
+    uint meta = face < 4u ? m0[face] : m1[face - 4u];
+    uint tiles = face < 2u ? m1.z : (face < 4u ? m1.w : m2.x);
+    uint tile = (face & 1u) == 0u ? (tiles & 0xFFFFu) : (tiles >> 16);
+
+    float u0 = float(meta & 15u) / 16.0;
+    float u1 = float(((meta >> 4) & 15u) + 1u) / 16.0;
+    float v0 = float((meta >> 8) & 15u) / 16.0;
+    float v1 = float(((meta >> 12) & 15u) + 1u) / 16.0;
+    uint insetBits = (meta >> 16) & 31u;
+    float inset = insetBits >= 24u ? float(32u - insetBits) / 9.0 : float(insetBits) / 16.0;
+    bool crossed = (m2.y & 32u) != 0u && face >= 2u;
+
+    ivec3 base = ivec3(shCRdEdcDh(Quad.x), y, int(Quad.y)) - CameraBlock.xyz;
+    vec3 facingRel = vec3(base) - CameraFract.xyz + vec3(face == 4u ? inset * stride : face == 5u ? stride - inset * stride : 0.0,
+            face == 0u ? inset : face == 1u ? -inset : 0.0, face == 2u ? inset * stride : face == 3u ? stride - inset * stride : 0.0);
+    if (Curve.x != 0.0) {
+        float planeTheta;
+        vec2 planeDir;
+        vec3 plane = soxJVzkkNJ(facingRel, planeTheta, planeDir);
+        facingRel = sPWMYHXBfH(plane, planeTheta, planeDir);
+    }
+    bool inside = !crossed && dot(NORMALS[face], facingRel + sxkNAkClNi()) > 0.0 && !(sGszrvCtax() && max(abs(float(base.x) + sxkNAkClNi().x), abs(float(base.z) + sxkNAkClNi().z)) < 512.0);
+    bool dropped = inside || sttkwxAkuJ(Quad.w) || spMILcvNEr(m2.y, stride, face, width, height, base) || sxirXbelaN(m2.w, stride, base);
+
+    int shift = 5 + level;
+    int tx = shCRdEdcDh(Quad.x) >> shift;
+    int tz = int(Quad.y) >> shift;
+#ifdef MESH_TASK
+    uvec2 bits = payload.bits;
+#else
+    uvec2 bits = findMask(level, tx, tz);
+#endif
+    if (ghost) {
+        uint fadingIn = (bits.x >> 8) & 15u;
+        bits.x = (bits.x & 15u) | (~fadingIn & 15u) | (fadingIn << 4);
+    }
+    vec2 tileCorner = vec2(ivec2(shCRdEdcDh(Quad.x) - (tx << shift), int(Quad.y) - (tz << shift)));
+    bool fluid = (m2.y & 128u) != 0u && face != 0u;
+    vec4 fh = vec4(0.0);
+    if (fluid) {
+        uint fc = m2.w >> 8;
+        fh = vec4(float(fc & 63u), float((fc >> 6) & 63u), float((fc >> 12) & 63u), float((fc >> 18) & 63u)) / 32.0;
+    }
+
+
+
+
+    bool behind = Curve.x != 0.0;
+    uint v = quad * 4u + half_ * 2u;
+    for (uint k = 0u; k < 4u; k++) {
+        uint corner = k;
+        bool mine = (corner >> 1) == half_;
+
+        if (!mine && Curve.x == 0.0) continue;
+        float cu = (corner == 2u || corner == 3u) ? 1.0 : 0.0;
+        float cv = (corner == 1u || corner == 2u) ? 1.0 : 0.0;
+        float uPos = mix(u0, width - 1.0 + u1, cu);
+        float vPos = mix(v0, height - 1.0 + v1, cv);
+        float a = uPos * stride;
+        float b = vPos * (face < 2u ? stride : 1.0);
+        vec3 local;
+        if (crossed) local = face < 4u ? vec3(a, b, a) : vec3(stride - a, b, a);
+        else if (face == 0u) local = vec3(a, inset, b);
+        else if (face == 1u) local = vec3(a, -inset, b);
+        else if (face == 2u) local = vec3(a, b, inset * stride);
+        else if (face == 3u) local = vec3(a, b, stride - inset * stride);
+        else if (face == 4u) local = vec3(inset * stride, b, a);
+        else local = vec3(stride - inset * stride, b, a);
+        if (fluid) {
+            if (face == 1u) {
+                local.y = mix(mix(fh.x, fh.y, cu), mix(fh.z, fh.w, cu), cv) - 1.0;
+            } else if (cv > 0.5) {
+                local.y -= 1.0 - (face == 2u ? mix(fh.x, fh.y, cu) : face == 3u ? mix(fh.z, fh.w, cu) : face == 4u ? mix(fh.x, fh.z, cu) : mix(fh.y, fh.w, cu));
+            }
+        }
+        vec3 rel = vec3(base) + local - CameraFract.xyz;
+        float theta;
+        vec2 bendDir;
+        rel = soxJVzkkNJ(rel, theta, bendDir);
+        behind = behind && theta > sRtKttoKAL();
+        if (!mine) continue;
+        vec4 position;
+        if (Curve.x != 0.0) {
+            position = svqMCOuQEW(rel) ? snDALIwXPk(rel) : ProjMat * ViewMat * vec4(rel, 1.0);
+        } else if (max(max(abs(base.x), abs(base.y)), abs(base.z)) >= 16384) {
+            position = sAGnPrivYn(base, local - CameraFract.xyz);
+        } else {
+            position = ProjMat * ViewMat * vec4(rel, 1.0);
+        }
+        uint out_ = v + (corner & 1u);
+        MESH_POS(out_) = position;
+        float vTex = vPos;
+        if (face >= 2u && v0 == 0.0 && v1 == 1.0) {
+            vTex = (vPos - height) / min(stride, height) + 1.0;
+        }
+        lodVert[out_].cellUV = vec2(uPos, vPos);
+        lodVert[out_].texV = vTex;
+        lodVert[out_].tileLocal = tileCorner + local.xz;
+    }
+
+    uint p = quad * 2u + half_;
+    uint q4 = quad * 4u;
+
+    if (dropped || behind) {
+        MESH_TRI(p, q4, q4, q4);
+    } else if (half_ == 0u) {
+        MESH_TRI(p, q4, q4 + 1u, q4 + 2u);
+    } else {
+        MESH_TRI(p, q4 + 2u, q4 + 3u, q4);
+    }
+
+#ifdef PRIM_PER_VERTEX
+    for (uint pv = v; pv < v + 2u; pv++) {
+#else
+    {
+        uint pv = p;
+#endif
+        lodPrim[pv].quadSlot = (slot + uint(IdArena.x)) | ((m2.y & 8u) == 0u ? 1u << 31 : 0u);
+        lodPrim[pv].faceTile = tile | (((meta >> 21) & 1u) << 16) | (level == 0 && ((meta >> 24) & 1u) != 0u ? 1u << 17 : 0u);
+        lodPrim[pv].maskTile = ivec4(tx << shift, tz << shift, 16 << level, int(face));
+        lodPrim[pv].maskBits = bits;
+    }
+}

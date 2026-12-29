@@ -1,0 +1,12 @@
+#version 450
+layout(local_size_x = 1) in;
+
+layout(std430, binding = 0) readonly buffer Args { uint indexCount; uint instanceCount; uint firstIndex; int vertexOffset; uint firstInstance; uint used; uint capacity; uint deferred; uint deferredCapacity; uint failFacing; uint failFrustum; uint failPixel; uint candidates; uint groupWaited; };
+layout(std430, binding = 1) writeonly buffer Dispatch { uint groupsX; uint groupsY; uint groupsZ; };
+
+void main() {
+    uint groups = (min(deferred, deferredCapacity) + 63u) / 64u;
+    groupsX = min(groups, 65535u);
+    groupsY = groups == 0u ? 0u : (groups + 65534u) / 65535u;
+    groupsZ = 1u;
+}

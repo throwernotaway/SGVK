@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "seedgen_core",
+  "version": "0.1.0+mc26.3",
+  "name": "SGVulkanite Core",
+  "description": "Generator Core of SGVK; SeedGen without the renderer.",
+  "authors": ["Möbius"],
+  "license": "ARR",
+  "icon": "assets/seedgen_core/icon.png",
+  "environment": "*",
+  "accessWidener": "seedgen_core.accesswidener",
+  "depends": {
+    "fabricloader": "*",
+    "minecraft": "~26.3",
+    "java": ">=25"
+  }
+}

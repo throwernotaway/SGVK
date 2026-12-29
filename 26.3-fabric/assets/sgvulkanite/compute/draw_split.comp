@@ -1,0 +1,24 @@
+#version 450
+
+layout(local_size_x = 64) in;
+
+layout(std430, binding = 0) readonly buffer Args { uint indexCount; uint instanceCount; uint firstIndex; int vertexOffset; uint firstInstance; };
+layout(std430, binding = 1) writeonly buffer Commands { uint commands[]; };
+
+layout(push_constant) uniform Push {
+    uvec4 sizes;
+};
+
+void main() {
+    uint i = gl_GlobalInvocationID.x;
+    if (i >= sizes.x) return;
+    uint total = indexCount / 6u;
+    uint start = i * sizes.y;
+    uint count = total > start ? min(total - start, sizes.y) : 0u;
+    uint at = i * 5u;
+    commands[at] = count * 6u;
+    commands[at + 1u] = count == 0u ? 0u : 1u;
+    commands[at + 2u] = 0u;
+    commands[at + 3u] = (firstIndex / 6u + start) * 4u;
+    commands[at + 4u] = 0u;
+}

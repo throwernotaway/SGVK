@@ -1,0 +1,43 @@
+#version 450
+
+
+
+
+
+layout(local_size_x = 64) in;
+
+layout(std430, binding = 0) readonly buffer Counts { uint listCounts[]; };
+layout(std430, binding = 1) writeonly buffer Commands { uint commands[]; };
+layout(std430, binding = 2) readonly buffer Args { uint indexCount; };
+layout(std430, binding = 3) readonly buffer Args2 { uint indexCount2; };
+
+layout(push_constant) uniform Push {
+    uvec4 counts;
+};
+
+void main() {
+    uint i = gl_GlobalInvocationID.x;
+    uint mode = counts.w & 15u;
+    bool ext = (counts.w & 16u) != 0u;
+    uint perItem = ext ? 1u : counts.y;
+    if (i >= counts.x * perItem) return;
+    uint item = i / perItem;
+    uint k = i % perItem;
+    uint total;
+    if (mode == 0u) {
+        total = listCounts[item];
+    } else if (mode == 1u) {
+        total = ((indexCount + indexCount2) / 6u + 15u) / 16u;
+    } else {
+        total = (indexCount2 / 6u + 15u) / 16u;
+    }
+    if (ext) {
+        commands[i * 3u] = min(total, 65535u);
+        commands[i * 3u + 1u] = total == 0u ? 0u : (total + 65534u) / 65535u;
+        commands[i * 3u + 2u] = 1u;
+    } else {
+        uint first = k * counts.z;
+        commands[i * 2u] = total > first ? min(total - first, counts.z) : 0u;
+        commands[i * 2u + 1u] = first;
+    }
+}

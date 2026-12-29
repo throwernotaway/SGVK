@@ -1,0 +1,27 @@
+{
+	"required": false,
+	"package": "mobius.sgvulkanite.mixin.vitrail",
+	"compatibilityLevel": "JAVA_25",
+	"plugin": "mobius.sgvulkanite.mixin.vitrail.VitrailMixins",
+	"client": [
+		"EntityDrawMixin",
+		"EntityMeshMixin",
+		"MovingBlockVertexMixin",
+		"TranslationCacheMixin",
+		"ViewMatricesMixin",
+		"VoxyBlendMixin",
+		"VoxyDefinesMixin",
+		"VoxyGeometryMixin",
+		"VoxyProgramsMixin",
+		"VoxyResolverMixin",
+		"VoxySamplerPlanMixin",
+		"VoxySamplersMixin",
+		"VoxyScheduleMixin",
+		"VoxyTextureStageMixin",
+		"VoxyUniformsMixin",
+		"VoxyViewMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

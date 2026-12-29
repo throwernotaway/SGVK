@@ -1,0 +1,21 @@
+{
+	"required": false,
+	"package": "mobius.sgvulkanite.mixin.iris",
+	"compatibilityLevel": "JAVA_25",
+	"plugin": "mobius.sgvulkanite.mixin.iris.IrisMixins",
+	"client": [
+		"CameraUniformsMixin",
+		"ShaderCreatorMixin",
+		"VxCaptureMixin",
+		"VoxyCustomUniformsAccessor",
+		"VxMacrosMixin",
+		"VoxyPipelineMixin",
+		"VxProgramSetMixin",
+		"VoxySamplersMixin",
+		"VxSourceNamesMixin",
+		"VxUniformsMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

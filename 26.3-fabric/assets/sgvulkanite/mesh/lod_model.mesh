@@ -1,0 +1,99 @@
+
+layout(local_size_x = 32) in;
+layout(triangles, max_vertices = 32, max_primitives = 16) out;
+
+#include <sgvulkanite:lodlight.glsl>
+#include <minecraft:light.glsl>
+#include <sgvulkanite:modelquad.glsl>
+#include <sgvulkanite:modeltask.glsl>
+
+layout(std430, binding = 0) readonly buffer Arena { uint words[]; };
+
+MESH_VERTEX_BLOCK
+
+MESH_LOC(0) out LodModelVert {
+    vec2 texCoord0;
+    vec4 vertexColor;
+    vec3 relativePos;
+    vec2 tileLocal;
+} modelVert[];
+
+MESH_LOC(4) PERPRIM out LodModelPrim {
+    flat uvec2 modelBits;
+    flat vec2 wrapV;
+    flat ivec4 maskTile;
+    flat uvec2 maskBits;
+} modelPrim[];
+
+
+uint sVKVRdfifZ(uint mask, uint k) {
+    uint at = 0u;
+    for (uint width = 16u; width > 0u; width >>= 1) {
+        uint low = mask & ((1u << width) - 1u);
+        uint n = uint(bitCount(low));
+        if (k >= n) {
+            k -= n;
+            mask >>= width;
+            at += width;
+        } else {
+            mask = low;
+        }
+    }
+    return at;
+}
+
+void main() {
+    uint lane = gl_LocalInvocationID.x;
+    uint quad = lane >> 2;
+    uint corner = lane & 3u;
+    uint first = gl_WorkGroupID.x * 8u;
+    uint count = payload.count > first ? min(payload.count - first, 8u) : 0u;
+    MESH_COUNT(count * 4u, count * 2u);
+    if (quad >= count) {
+        return;
+    }
+    uint at = (payload.start + sVKVRdfifZ(payload.mask, first + quad)) * 8u;
+    uvec4 entry = uvec4(words[at], words[at + 1u], words[at + 2u], words[at + 3u]);
+    uvec4 bakedLight = (entry.w & 32768u) != 0u ? uvec4(words[at + 4u], words[at + 5u], words[at + 6u], words[at + 7u]) : uvec4(0u);
+    ModelQuad q;
+    sZXuGHHBlK(entry, bakedLight, false, q);
+    vec4 position;
+    vec2 texCoord0;
+    vec4 vertexColor;
+    vec3 relativePos;
+    vec2 tileLocal;
+    uvec2 modelBits;
+    vec2 wrapV;
+    ivec4 maskTile;
+    uvec2 maskBits;
+    swYOnWSjWC(entry, bakedLight, q, corner, position, texCoord0, vertexColor, relativePos, tileLocal, modelBits, wrapV, maskTile, maskBits);
+    uint v = quad * 4u + corner;
+    MESH_POS(v) = position;
+    modelVert[v].texCoord0 = texCoord0;
+    modelVert[v].vertexColor = vertexColor;
+    modelVert[v].relativePos = relativePos;
+    modelVert[v].tileLocal = tileLocal;
+
+    if (corner == 0u || corner == 2u) {
+        uint p = quad * 2u + (corner >> 1);
+        uint q4 = quad * 4u;
+        if (corner == 0u) {
+            MESH_TRI(p, q4, q4 + 1u, q4 + 2u);
+        } else {
+            MESH_TRI(p, q4 + 2u, q4 + 3u, q4);
+        }
+#ifndef PRIM_PER_VERTEX
+        modelPrim[p].modelBits = modelBits;
+        modelPrim[p].wrapV = wrapV;
+        modelPrim[p].maskTile = maskTile;
+        modelPrim[p].maskBits = maskBits;
+#endif
+    }
+#ifdef PRIM_PER_VERTEX
+
+    modelPrim[v].modelBits = modelBits;
+    modelPrim[v].wrapV = wrapV;
+    modelPrim[v].maskTile = maskTile;
+    modelPrim[v].maskBits = maskBits;
+#endif
+}

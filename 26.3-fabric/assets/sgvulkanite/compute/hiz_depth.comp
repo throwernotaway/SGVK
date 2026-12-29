@@ -1,0 +1,20 @@
+#version 450
+
+layout(local_size_x = 8, local_size_y = 8) in;
+
+layout(std430, binding = 0) buffer Pyramid { float hiz[]; };
+layout(binding = 1) uniform sampler2D depth;
+
+layout(push_constant) uniform Push {
+    ivec4 dst;
+    ivec4 src;
+};
+
+void main() {
+    ivec2 at = ivec2(gl_GlobalInvocationID.xy);
+    if (at.x >= dst.y || at.y >= dst.z) return;
+    ivec2 a = at * 2;
+    ivec2 b = min(a + 1, src.xy - 1);
+    float v = min(min(texelFetch(depth, a, 0).r, texelFetch(depth, ivec2(b.x, a.y), 0).r), min(texelFetch(depth, ivec2(a.x, b.y), 0).r, texelFetch(depth, b, 0).r));
+    hiz[dst.x + at.y * dst.y + at.x] = v;
+}

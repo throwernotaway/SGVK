@@ -1,0 +1,77 @@
+#version 450
+
+
+layout(local_size_x = 64) in;
+
+layout(std430, binding = 0) readonly buffer Perm { uint perm[256]; };
+layout(std430, binding = 1) readonly buffer Cells { ivec4 cells[]; };
+layout(std430, binding = 2) readonly buffer Fracs { vec4 fracs[]; };
+layout(std430, binding = 3) writeonly buffer Outputs { float outputs[]; };
+layout(std430, binding = 4) writeonly buffer Sink { float sink[]; };
+
+layout(push_constant) uniform Push {
+    uint mode;
+    uint count;
+    uint samplesPerThread;
+    uint unused;
+};
+
+shared uint permShared[256];
+
+int P(int i) {
+    return int(permShared[i & 255]);
+}
+
+
+float gradDot(int hash, vec3 d) {
+    int h = hash & 15;
+    float u = h < 8 ? d.x : d.y;
+    float v = h < 4 ? d.y : (h == 12 || h == 14 ? d.x : d.z);
+    return ((h & 1) == 0 ? u : -u) + ((h & 2) == 0 ? v : -v);
+}
+
+float fade(float t) {
+    return t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
+}
+
+float sxYVywKAoN(ivec3 c, vec3 r) {
+    int x0 = P(c.x);
+    int x1 = P(c.x + 1);
+    int xy00 = P(x0 + c.y);
+    int xy01 = P(x0 + c.y + 1);
+    int xy10 = P(x1 + c.y);
+    int xy11 = P(x1 + c.y + 1);
+    float d000 = gradDot(P(xy00 + c.z), r);
+    float d100 = gradDot(P(xy10 + c.z), r - vec3(1, 0, 0));
+    float d010 = gradDot(P(xy01 + c.z), r - vec3(0, 1, 0));
+    float d110 = gradDot(P(xy11 + c.z), r - vec3(1, 1, 0));
+    float d001 = gradDot(P(xy00 + c.z + 1), r - vec3(0, 0, 1));
+    float d101 = gradDot(P(xy10 + c.z + 1), r - vec3(1, 0, 1));
+    float d011 = gradDot(P(xy01 + c.z + 1), r - vec3(0, 1, 1));
+    float d111 = gradDot(P(xy11 + c.z + 1), r - vec3(1, 1, 1));
+    vec3 a = vec3(fade(r.x), fade(r.y), fade(r.z));
+    float z0 = mix(mix(d000, d100, a.x), mix(d010, d110, a.x), a.y);
+    float z1 = mix(mix(d001, d101, a.x), mix(d011, d111, a.x), a.y);
+    return mix(z0, z1, a.z);
+}
+
+void main() {
+    for (uint k = gl_LocalInvocationIndex; k < 256u; k += gl_WorkGroupSize.x) {
+        permShared[k] = perm[k];
+    }
+    barrier();
+    uint i = gl_GlobalInvocationID.x;
+    if (mode == 0u) {
+        if (i < count) {
+            outputs[i] = sxYVywKAoN(cells[i].xyz, fracs[i].xyz);
+        }
+        return;
+    }
+    float acc = 0.0;
+    ivec3 c = ivec3(int(i * 7u), int(i * 13u), int(i * 29u));
+    vec3 r = vec3(0.37, 0.61, 0.13);
+    for (uint k = 0u; k < samplesPerThread; k++) {
+        acc += sxYVywKAoN(c + ivec3(int(k), int(k >> 2), int(k >> 4)), fract(r + float(k) * vec3(0.0137, 0.0291, 0.0073)));
+    }
+    sink[i] = acc;
+}

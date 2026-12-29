@@ -1,0 +1,110 @@
+
+layout(local_size_x = 32) in;
+
+#include <minecraft:projection.glsl>
+#include <sgvulkanite:lodframe.glsl>
+#include <sgvulkanite:lodlight.glsl>
+#include <minecraft:light.glsl>
+#include <sgvulkanite:modelquad.glsl>
+
+layout(std430, binding = 0) readonly buffer Arena { uint words[]; };
+
+layout(std430, binding = 1) readonly buffer Refs { uint refs[]; };
+layout(std430, binding = 7) readonly buffer Pyramid { float hiz[]; };
+layout(std430, binding = 8) readonly buffer Frame {
+    mat4 viewProj;
+    mat4 prevViewProj;
+    ivec4 camBlock;
+    vec4 camFract;
+    ivec4 prevCamBlock;
+    vec4 prevFract;
+    vec4 screen;
+    ivec4 format;
+    mat4 viewProjHigh;
+    mat4 prevViewProjHigh;
+    vec4 cullCurve;
+};
+
+#ifdef MESH_VULKAN
+layout(push_constant) uniform Push {
+    uvec4 modelRun;
+};
+#else
+uniform uvec4 modelRun;
+#endif
+
+#include <sgvulkanite:modeltask.glsl>
+
+float sWIenKCGqO(vec2 mn, vec2 mx) {
+    vec2 last = screen.xy - 1.0;
+    mn = clamp(mn, vec2(0.0), last);
+    mx = clamp(mx, vec2(0.0), last);
+    float size = max(mx.x - mn.x, mx.y - mn.y);
+    int level = clamp(int(ceil(log2(max(size, 1.0)))), 1, int(screen.z));
+    int w = (int(screen.x) + 1) >> 1;
+    int h = (int(screen.y) + 1) >> 1;
+    int offset = 0;
+    for (int l = 1; l < level; l++) {
+        offset += w * h;
+        w = (w + 1) >> 1;
+        h = (h + 1) >> 1;
+    }
+    ivec2 a = min(ivec2(mn) >> level, ivec2(w - 1, h - 1));
+    ivec2 c = min(ivec2(mx) >> level, ivec2(w - 1, h - 1));
+    return min(min(hiz[offset + a.y * w + a.x], hiz[offset + a.y * w + c.x]), min(hiz[offset + c.y * w + a.x], hiz[offset + c.y * w + c.x]));
+}
+
+
+bool hidden(ModelQuad q) {
+    if (modelRun.w == 0u || cullCurve.x != 0.0) return false;
+    ivec3 at = q.world - camBlock.xyz;
+    vec2 mn = vec2(1e30);
+    vec2 mx = vec2(-1e30);
+    float nearest = -1e30;
+    for (int k = 0; k < 4; k++) {
+        uvec4 c = texelFetch(ModelQuads, q.at + k);
+        vec3 local = vec3(float(c.x & 0xFFFFu), float(c.x >> 16), float(c.y & 0xFFFFu)) / 8192.0 - 1.0;
+        if (q.merged && local.y > 0.5) local.y += q.tall - 1.0;
+        vec3 rest = local + q.offset - camFract.xyz;
+        vec4 p;
+        if (max(max(abs(at.x), abs(at.y)), abs(at.z)) >= 16384) {
+
+            ivec3 big = (at >> 14) << 14;
+            vec4 coarse = vec4(vec3(big), 0.0);
+            p = viewProjHigh * coarse + (viewProj - viewProjHigh) * coarse + viewProj * vec4(vec3(at - big) + rest, 1.0);
+        } else {
+            p = viewProj * vec4(vec3(at) + rest, 1.0);
+        }
+        if (p.w <= 0.05) return false;
+        vec2 s = (p.xy / p.w * 0.5 + 0.5) * screen.xy;
+        mn = min(mn, s);
+        mx = max(mx, s);
+        nearest = max(nearest, p.z / p.w);
+    }
+    if (mx.x < 0.0 || mx.y < 0.0 || mn.x > screen.x || mn.y > screen.y) return false;
+
+    return nearest * 1.0001 < sWIenKCGqO(mn, mx);
+}
+
+void main() {
+    uint lane = gl_LocalInvocationID.x;
+    uint r = gl_WorkGroupID.y * 65535u + gl_WorkGroupID.x;
+    uint ref = r < modelRun.y ? refs[modelRun.x + r] : 0u;
+    bool keep = false;
+    if (lane < (ref & 63u)) {
+        uint at = ((ref >> 6) + lane) * 8u;
+        uvec4 entry = uvec4(words[at], words[at + 1u], words[at + 2u], words[at + 3u]);
+        uvec4 bakedLight = (entry.w & 32768u) != 0u ? uvec4(words[at + 4u], words[at + 5u], words[at + 6u], words[at + 7u]) : uvec4(0u);
+        ModelQuad q;
+        keep = sZXuGHHBlK(entry, bakedLight, true, q) && !hidden(q);
+    }
+    uvec4 ballot = subgroupBallot(keep);
+    uint kept = subgroupBallotBitCount(ballot);
+    if (subgroupElect()) {
+        payload.start = ref >> 6;
+        payload.mask = ballot.x;
+        payload.count = kept;
+    }
+    TASK_BARRIER();
+    TASK_EMIT((kept + 7u) / 8u);
+}

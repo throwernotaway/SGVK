@@ -1,0 +1,428 @@
+{
+  "mappings": {
+    "mobius/sgvulkanite/mixin/RenderTargetMixin": {
+      "destroyBuffers": "Lcom/mojang/blaze3d/pipeline/RenderTarget;m_83930_()V"
+    },
+    "mobius/sgvulkanite/mixin/FeatureOrderMixin": {
+      "generate": "Lnet/minecraft/world/level/chunk/ChunkStatus;m_280308_(Ljava/util/concurrent/Executor;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/chunk/ChunkGenerator;Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplateManager;Lnet/minecraft/server/level/ThreadedLevelLightEngine;Ljava/util/function/Function;Ljava/util/List;)Ljava/util/concurrent/CompletableFuture;"
+    },
+    "mobius/sgvulkanite/mixin/NoWorldEntityMixin": {
+      "create(Lnet/minecraft/world/level/Level;)Lnet/minecraft/world/entity/Entity;": "Lnet/minecraft/world/entity/EntityType;m_20615_(Lnet/minecraft/world/level/Level;)Lnet/minecraft/world/entity/Entity;"
+    },
+    "mobius/sgvulkanite/mixin/TreeFeatureMixin": {
+      "updateLeaves": "Lnet/minecraft/world/level/levelgen/feature/TreeFeature;m_225251_(Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/world/level/levelgen/structure/BoundingBox;Ljava/util/Set;Ljava/util/Set;Ljava/util/Set;)Lnet/minecraft/world/phys/shapes/DiscreteVoxelShape;"
+    },
+    "mobius/sgvulkanite/mixin/ResourceReloadMixin": {
+      "reloadResourcePacks()Ljava/util/concurrent/CompletableFuture;": "Lnet/minecraft/client/Minecraft;m_91391_()Ljava/util/concurrent/CompletableFuture;"
+    },
+    "mobius/sgvulkanite/mixin/c2me/C2meFeatureOrderMixin": {
+      "generate": "Lnet/minecraft/world/level/chunk/ChunkStatus;m_280308_(Ljava/util/concurrent/Executor;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/chunk/ChunkGenerator;Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplateManager;Lnet/minecraft/server/level/ThreadedLevelLightEngine;Ljava/util/function/Function;Ljava/util/List;)Ljava/util/concurrent/CompletableFuture;"
+    },
+    "mobius/sgvulkanite/mixin/worldgen/NoiseChunkMixin": {
+      "Lnet/minecraft/world/level/levelgen/NoiseChunk;preliminarySurfaceLevel:Lit/unimi/dsi/fastutil/longs/Long2IntMap;": "Lnet/minecraft/world/level/levelgen/NoiseChunk;f_198238_:Lit/unimi/dsi/fastutil/longs/Long2IntMap;",
+      "fillSlice": "Lnet/minecraft/world/level/levelgen/NoiseChunk;m_209220_(ZI)V"
+    },
+    "mobius/sgvulkanite/mixin/NoWorldSeedMixin": {
+      "Lnet/minecraft/server/level/ServerLevel;getSeed()J": "Lnet/minecraft/server/level/ServerLevel;m_7328_()J",
+      "finalizeProcessing": "Lnet/minecraft/world/level/levelgen/structure/templatesystem/CappedProcessor;m_276976_(Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;Ljava/util/List;Ljava/util/List;Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructurePlaceSettings;)Ljava/util/List;"
+    },
+    "mobius/sgvulkanite/mixin/worldgen/BlendedNoiseAccessor": {
+      "yFactor": "f_230459_:D",
+      "mainNoise": "f_164290_:Lnet/minecraft/world/level/levelgen/synth/PerlinNoise;",
+      "minLimitNoise": "f_164288_:Lnet/minecraft/world/level/levelgen/synth/PerlinNoise;",
+      "yMultiplier": "f_230457_:D",
+      "smearScaleMultiplier": "f_230460_:D",
+      "maxLimitNoise": "f_164289_:Lnet/minecraft/world/level/levelgen/synth/PerlinNoise;",
+      "xzMultiplier": "f_230456_:D",
+      "xzFactor": "f_230458_:D"
+    },
+    "mobius/sgvulkanite/paper/mixin/PaperTickMixin": {
+      "tickServer": "Lnet/minecraft/server/MinecraftServer;m_5705_(Ljava/util/function/BooleanSupplier;)V"
+    },
+    "mobius/sgvulkanite/mixin/UtilMixin": {
+      "backgroundExecutor": "Lnet/minecraft/Util;m_183991_()Ljava/util/concurrent/ExecutorService;"
+    },
+    "mobius/sgvulkanite/mixin/GameRendererMixin": {
+      "renderLevel": "Lnet/minecraft/client/renderer/GameRenderer;m_109089_(FJLcom/mojang/blaze3d/vertex/PoseStack;)V",
+      "render": "Lnet/minecraft/client/renderer/GameRenderer;m_109093_(FJZ)V",
+      "Lnet/minecraft/client/renderer/GameRenderer;resetProjectionMatrix(Lorg/joml/Matrix4f;)V": "Lnet/minecraft/client/renderer/GameRenderer;m_252879_(Lorg/joml/Matrix4f;)V",
+      "getFov": "Lnet/minecraft/client/renderer/GameRenderer;m_109141_(Lnet/minecraft/client/Camera;FZ)D"
+    },
+    "mobius/sgvulkanite/mixin/SpriteTickerMixin": {
+      "net.minecraft.client.renderer.texture.SpriteContents$Ticker": "net/minecraft/client/renderer/texture/SpriteContents$Ticker"
+    },
+    "mobius/sgvulkanite/mixin/DebugScreenOverlayMixin": {
+      "getGameInformation": "Lnet/minecraft/client/gui/components/DebugScreenOverlay;m_94075_()Ljava/util/List;"
+    },
+    "mobius/sgvulkanite/mixin/ChunkTaskSorterAccessor": {
+      "queues": "f_140550_:Ljava/util/Map;"
+    },
+    "mobius/sgvulkanite/mixin/NoiseBaseHeightMixin": {
+      "getBaseHeight": "Lnet/minecraft/world/level/levelgen/NoiseBasedChunkGenerator;m_214096_(IILnet/minecraft/world/level/levelgen/Heightmap$Types;Lnet/minecraft/world/level/LevelHeightAccessor;Lnet/minecraft/world/level/levelgen/RandomState;)I"
+    },
+    "mobius/sgvulkanite/mixin/ChunkMapAccessor": {
+      "visibleChunkMap": "f_140130_:Lit/unimi/dsi/fastutil/longs/Long2ObjectLinkedOpenHashMap;",
+      "queueSorter": "f_140141_:Lnet/minecraft/server/level/ChunkTaskPriorityQueueSorter;",
+      "mainThreadExecutor": "f_140135_:Lnet/minecraft/util/thread/BlockableEventLoop;"
+    },
+    "mobius/sgvulkanite/mixin/BuildsCommandMixin": {
+      "performCommand": "Lnet/minecraft/commands/Commands;m_242674_(Lcom/mojang/brigadier/ParseResults;Ljava/lang/String;)I"
+    },
+    "mobius/sgvulkanite/mixin/worldgen/ImprovedNoiseAccessor": {
+      "p": "f_75324_:[B"
+    },
+    "mobius/sgvulkanite/mixin/worldgen/SurfaceSequenceMixin": {
+      "net.minecraft.world.level.levelgen.SurfaceRules$SequenceRule": "net/minecraft/world/level/levelgen/SurfaceRules$SequenceRule"
+    },
+    "mobius/sgvulkanite/mixin/UnloadQueueMixin": {
+      "processUnloads": "Lnet/minecraft/server/level/ChunkMap;m_140353_(Ljava/util/function/BooleanSupplier;)V"
+    },
+    "mobius/sgvulkanite/mixin/ChunkHolderInvoker": {
+      "addSaveDependency": "m_200416_(Ljava/lang/String;Ljava/util/concurrent/CompletableFuture;)V"
+    },
+    "mobius/sgvulkanite/mixin/LightTextureAccessor": {
+      "lightTexture": "f_109870_:Lnet/minecraft/client/renderer/texture/DynamicTexture;"
+    },
+    "mobius/sgvulkanite/mixin/WeightedBakedModelAccessor": {
+      "totalWeight": "f_119540_:I"
+    },
+    "mobius/sgvulkanite/paper/mixin/PaperPlayerListMixin": {
+      "placeNewPlayer": "Lnet/minecraft/server/players/PlayerList;m_11261_(Lnet/minecraft/network/Connection;Lnet/minecraft/server/level/ServerPlayer;)V"
+    },
+    "mobius/sgvulkanite/mixin/worldgen/Ap2Mixin": {
+      "net.minecraft.world.level.levelgen.DensityFunctions$Ap2": "net/minecraft/world/level/levelgen/DensityFunctions$Ap2"
+    },
+    "mobius/sgvulkanite/mixin/FogRendererMixin": {
+      "setupFog": "Lnet/minecraft/client/renderer/FogRenderer;m_234172_(Lnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/FogRenderer$FogMode;FZF)V"
+    },
+    "mobius/sgvulkanite/mixin/iris/VoxyCaptureMixin": {
+      "renderLevel": "Lnet/minecraft/client/renderer/LevelRenderer;m_109599_(Lcom/mojang/blaze3d/vertex/PoseStack;FJZLnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/GameRenderer;Lnet/minecraft/client/renderer/LightTexture;Lorg/joml/Matrix4f;)V"
+    },
+    "mobius/sgvulkanite/mixin/DecorationStructuresMixin": {
+      "applyBiomeDecoration": "Lnet/minecraft/world/level/chunk/ChunkGenerator;m_213609_(Lnet/minecraft/world/level/WorldGenLevel;Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/world/level/StructureManager;)V"
+    },
+    "mobius/sgvulkanite/paper/mixin/PaperRegistriesMixin": {
+      "freeze": "Lnet/minecraft/core/registries/BuiltInRegistries;m_257604_()V"
+    },
+    "mobius/sgvulkanite/mixin/ClientLevelMixin": {
+      "sendBlockUpdated": "Lnet/minecraft/client/multiplayer/ClientLevel;m_7260_(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;I)V",
+      "setSectionDirtyWithNeighbors": "Lnet/minecraft/client/multiplayer/ClientLevel;m_104793_(III)V",
+      "unload": "Lnet/minecraft/client/multiplayer/ClientLevel;m_104665_(Lnet/minecraft/world/level/chunk/LevelChunk;)V"
+    },
+    "mobius/sgvulkanite/mixin/BuildsExplosionMixin": {
+      "finalizeExplosion": "Lnet/minecraft/world/level/Explosion;m_46075_(Z)V"
+    },
+    "mobius/sgvulkanite/mixin/worldgen/PerlinNoiseAccessor": {
+      "amplitudes": "f_75391_:Lit/unimi/dsi/fastutil/doubles/DoubleList;",
+      "noiseLevels": "f_75390_:[Lnet/minecraft/world/level/levelgen/synth/ImprovedNoise;",
+      "lowestFreqInputFactor": "f_75393_:D",
+      "lowestFreqValueFactor": "f_75392_:D"
+    },
+    "mobius/sgvulkanite/paper/mixin/PaperServerMixin": {
+      "stopServer": "Lnet/minecraft/server/MinecraftServer;m_7041_()V",
+      "runServer": "Lnet/minecraft/server/MinecraftServer;m_130011_()V"
+    },
+    "mobius/sgvulkanite/mixin/ConsecutiveExecutorMixin": {
+      "registerForExecution": "Lnet/minecraft/util/thread/ProcessorMailbox;m_18760_()V"
+    },
+    "mobius/sgvulkanite/mixin/CompositeRenderTypeAccessor": {
+      "net.minecraft.client.renderer.RenderType$CompositeRenderType": "net/minecraft/client/renderer/RenderType$CompositeRenderType",
+      "state": "f_110511_:Lnet/minecraft/client/renderer/RenderType$CompositeState;"
+    },
+    "mobius/sgvulkanite/mixin/SpriteContentsAccessor": {
+      "originalImage": "f_243904_:Lcom/mojang/blaze3d/platform/NativeImage;"
+    },
+    "mobius/sgvulkanite/paper/mixin/PaperPayloadMixin": {
+      "handleCustomPayload": "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;m_7423_(Lnet/minecraft/network/protocol/game/ServerboundCustomPayloadPacket;)V"
+    },
+    "mobius/sgvulkanite/mixin/PlayerViewCullMixin": {
+      "prepareCullFrustum": "Lnet/minecraft/client/renderer/LevelRenderer;m_253210_(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/phys/Vec3;Lorg/joml/Matrix4f;)V"
+    },
+    "mobius/sgvulkanite/mixin/CloudDepthMixin": {
+      "renderClouds": "Lnet/minecraft/client/renderer/LevelRenderer;m_253054_(Lcom/mojang/blaze3d/vertex/PoseStack;Lorg/joml/Matrix4f;FDDD)V"
+    },
+    "mobius/sgvulkanite/mixin/worldgen/NoiseInterpolatorAccessor": {
+      "slice0": "f_188828_:[[D",
+      "slice1": "f_188829_:[[D"
+    },
+    "mobius/sgvulkanite/mixin/TextureAtlasSpritesAccessor": {
+      "texturesByName": "f_118264_:Ljava/util/Map;"
+    },
+    "mobius/sgvulkanite/mixin/CompositeStateAccessor": {
+      "cullState": "f_110582_:Lnet/minecraft/client/renderer/RenderStateShard$CullStateShard;",
+      "textureState": "f_110576_:Lnet/minecraft/client/renderer/RenderStateShard$EmptyTextureStateShard;"
+    },
+    "mobius/sgvulkanite/mixin/worldgen/SurfaceContextMixin": {
+      "net.minecraft.world.level.levelgen.SurfaceRules$Context": "net/minecraft/world/level/levelgen/SurfaceRules$Context"
+    },
+    "mobius/sgvulkanite/mixin/iris/DhCaptureMixin": {
+      "renderLevel": "Lnet/minecraft/client/renderer/LevelRenderer;m_109599_(Lcom/mojang/blaze3d/vertex/PoseStack;FJZLnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/GameRenderer;Lnet/minecraft/client/renderer/LightTexture;Lorg/joml/Matrix4f;)V"
+    },
+    "mobius/sgvulkanite/paper/mixin/PaperChunkUnloadMixin": {
+      "unload": "Lnet/minecraft/server/level/ServerLevel;m_8712_(Lnet/minecraft/world/level/chunk/LevelChunk;)V"
+    },
+    "mobius/sgvulkanite/mixin/BuildsChunkCacheMixin": {
+      "blockChanged": "Lnet/minecraft/server/level/ServerChunkCache;m_8450_(Lnet/minecraft/core/BlockPos;)V"
+    },
+    "mobius/sgvulkanite/mixin/ServerChunkCacheInvoker": {
+      "getChunkFutureMainThread": "m_8456_(IILnet/minecraft/world/level/chunk/ChunkStatus;Z)Ljava/util/concurrent/CompletableFuture;"
+    },
+    "mobius/sgvulkanite/mixin/BooleanStateShardAccessor": {
+      "net.minecraft.client.renderer.RenderStateShard$BooleanStateShard": "net/minecraft/client/renderer/RenderStateShard$BooleanStateShard",
+      "enabled": "f_110227_:Z"
+    },
+    "mobius/sgvulkanite/mixin/ServerLevelMixin": {
+      "structureManager": "Lnet/minecraft/server/level/ServerLevel;m_215010_()Lnet/minecraft/world/level/StructureManager;",
+      "onBlockStateChange": "Lnet/minecraft/server/level/ServerLevel;m_6559_(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;)V",
+      "onStructureStartsAvailable": "Lnet/minecraft/server/level/ServerLevel;m_196557_(Lnet/minecraft/world/level/chunk/ChunkAccess;)V"
+    },
+    "mobius/sgvulkanite/mixin/MinecraftAccessor": {
+      "authenticationService": "f_231338_:Lcom/mojang/authlib/yggdrasil/YggdrasilAuthenticationService;"
+    },
+    "mobius/sgvulkanite/mixin/LevelRendererMixin": {
+      "renderLevel": "Lnet/minecraft/client/renderer/LevelRenderer;m_109599_(Lcom/mojang/blaze3d/vertex/PoseStack;FJZLnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/GameRenderer;Lnet/minecraft/client/renderer/LightTexture;Lorg/joml/Matrix4f;)V",
+      "Lnet/minecraft/client/renderer/LevelRenderer;renderChunkLayer(Lnet/minecraft/client/renderer/RenderType;Lcom/mojang/blaze3d/vertex/PoseStack;DDDLorg/joml/Matrix4f;)V": "Lnet/minecraft/client/renderer/LevelRenderer;m_172993_(Lnet/minecraft/client/renderer/RenderType;Lcom/mojang/blaze3d/vertex/PoseStack;DDDLorg/joml/Matrix4f;)V"
+    },
+    "mobius/sgvulkanite/mixin/ChunkAccessAccessor": {
+      "noiseChunk": "f_187605_:Lnet/minecraft/world/level/levelgen/NoiseChunk;"
+    },
+    "mobius/sgvulkanite/mixin/SpriteAnimationStateAccessor": {
+      "net.minecraft.client.renderer.texture.SpriteContents$Ticker": "net/minecraft/client/renderer/texture/SpriteContents$Ticker",
+      "subFrame": "f_244511_:I",
+      "frame": "f_244631_:I"
+    },
+    "mobius/sgvulkanite/mixin/worldgen/NormalNoiseAccessor": {
+      "valueFactor": "f_75373_:D",
+      "first": "f_75374_:Lnet/minecraft/world/level/levelgen/synth/PerlinNoise;",
+      "second": "f_75375_:Lnet/minecraft/world/level/levelgen/synth/PerlinNoise;"
+    },
+    "mobius/sgvulkanite/paper/mixin/PaperGameListenerMixin": {
+      "onDisconnect": "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;m_7026_(Lnet/minecraft/network/chat/Component;)V"
+    },
+    "mobius/sgvulkanite/mixin/BiomeManagerAccessor": {
+      "biomeZoomSeed": "f_47863_:J"
+    },
+    "mobius/sgvulkanite/mixin/EmptyTextureStateShardAccessor": {
+      "cutoutTexture": "m_142706_()Ljava/util/Optional;"
+    },
+    "mobius/sgvulkanite/mixin/BuildsPacketMixin": {
+      "handleUseItem": "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;m_5760_(Lnet/minecraft/network/protocol/game/ServerboundUseItemPacket;)V",
+      "handlePlayerAction": "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;m_7502_(Lnet/minecraft/network/protocol/game/ServerboundPlayerActionPacket;)V",
+      "handleUseItemOn": "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;m_6371_(Lnet/minecraft/network/protocol/game/ServerboundUseItemOnPacket;)V"
+    }
+  },
+  "data": {
+    "searge": {
+      "mobius/sgvulkanite/mixin/RenderTargetMixin": {
+        "destroyBuffers": "Lcom/mojang/blaze3d/pipeline/RenderTarget;m_83930_()V"
+      },
+      "mobius/sgvulkanite/mixin/FeatureOrderMixin": {
+        "generate": "Lnet/minecraft/world/level/chunk/ChunkStatus;m_280308_(Ljava/util/concurrent/Executor;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/chunk/ChunkGenerator;Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplateManager;Lnet/minecraft/server/level/ThreadedLevelLightEngine;Ljava/util/function/Function;Ljava/util/List;)Ljava/util/concurrent/CompletableFuture;"
+      },
+      "mobius/sgvulkanite/mixin/NoWorldEntityMixin": {
+        "create(Lnet/minecraft/world/level/Level;)Lnet/minecraft/world/entity/Entity;": "Lnet/minecraft/world/entity/EntityType;m_20615_(Lnet/minecraft/world/level/Level;)Lnet/minecraft/world/entity/Entity;"
+      },
+      "mobius/sgvulkanite/mixin/TreeFeatureMixin": {
+        "updateLeaves": "Lnet/minecraft/world/level/levelgen/feature/TreeFeature;m_225251_(Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/world/level/levelgen/structure/BoundingBox;Ljava/util/Set;Ljava/util/Set;Ljava/util/Set;)Lnet/minecraft/world/phys/shapes/DiscreteVoxelShape;"
+      },
+      "mobius/sgvulkanite/mixin/ResourceReloadMixin": {
+        "reloadResourcePacks()Ljava/util/concurrent/CompletableFuture;": "Lnet/minecraft/client/Minecraft;m_91391_()Ljava/util/concurrent/CompletableFuture;"
+      },
+      "mobius/sgvulkanite/mixin/c2me/C2meFeatureOrderMixin": {
+        "generate": "Lnet/minecraft/world/level/chunk/ChunkStatus;m_280308_(Ljava/util/concurrent/Executor;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/chunk/ChunkGenerator;Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplateManager;Lnet/minecraft/server/level/ThreadedLevelLightEngine;Ljava/util/function/Function;Ljava/util/List;)Ljava/util/concurrent/CompletableFuture;"
+      },
+      "mobius/sgvulkanite/mixin/worldgen/NoiseChunkMixin": {
+        "Lnet/minecraft/world/level/levelgen/NoiseChunk;preliminarySurfaceLevel:Lit/unimi/dsi/fastutil/longs/Long2IntMap;": "Lnet/minecraft/world/level/levelgen/NoiseChunk;f_198238_:Lit/unimi/dsi/fastutil/longs/Long2IntMap;",
+        "fillSlice": "Lnet/minecraft/world/level/levelgen/NoiseChunk;m_209220_(ZI)V"
+      },
+      "mobius/sgvulkanite/mixin/NoWorldSeedMixin": {
+        "Lnet/minecraft/server/level/ServerLevel;getSeed()J": "Lnet/minecraft/server/level/ServerLevel;m_7328_()J",
+        "finalizeProcessing": "Lnet/minecraft/world/level/levelgen/structure/templatesystem/CappedProcessor;m_276976_(Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;Ljava/util/List;Ljava/util/List;Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructurePlaceSettings;)Ljava/util/List;"
+      },
+      "mobius/sgvulkanite/mixin/worldgen/BlendedNoiseAccessor": {
+        "yFactor": "f_230459_:D",
+        "mainNoise": "f_164290_:Lnet/minecraft/world/level/levelgen/synth/PerlinNoise;",
+        "minLimitNoise": "f_164288_:Lnet/minecraft/world/level/levelgen/synth/PerlinNoise;",
+        "yMultiplier": "f_230457_:D",
+        "smearScaleMultiplier": "f_230460_:D",
+        "maxLimitNoise": "f_164289_:Lnet/minecraft/world/level/levelgen/synth/PerlinNoise;",
+        "xzMultiplier": "f_230456_:D",
+        "xzFactor": "f_230458_:D"
+      },
+      "mobius/sgvulkanite/paper/mixin/PaperTickMixin": {
+        "tickServer": "Lnet/minecraft/server/MinecraftServer;m_5705_(Ljava/util/function/BooleanSupplier;)V"
+      },
+      "mobius/sgvulkanite/mixin/UtilMixin": {
+        "backgroundExecutor": "Lnet/minecraft/Util;m_183991_()Ljava/util/concurrent/ExecutorService;"
+      },
+      "mobius/sgvulkanite/mixin/GameRendererMixin": {
+        "renderLevel": "Lnet/minecraft/client/renderer/GameRenderer;m_109089_(FJLcom/mojang/blaze3d/vertex/PoseStack;)V",
+        "render": "Lnet/minecraft/client/renderer/GameRenderer;m_109093_(FJZ)V",
+        "Lnet/minecraft/client/renderer/GameRenderer;resetProjectionMatrix(Lorg/joml/Matrix4f;)V": "Lnet/minecraft/client/renderer/GameRenderer;m_252879_(Lorg/joml/Matrix4f;)V",
+        "getFov": "Lnet/minecraft/client/renderer/GameRenderer;m_109141_(Lnet/minecraft/client/Camera;FZ)D"
+      },
+      "mobius/sgvulkanite/mixin/SpriteTickerMixin": {
+        "net.minecraft.client.renderer.texture.SpriteContents$Ticker": "net/minecraft/client/renderer/texture/SpriteContents$Ticker"
+      },
+      "mobius/sgvulkanite/mixin/DebugScreenOverlayMixin": {
+        "getGameInformation": "Lnet/minecraft/client/gui/components/DebugScreenOverlay;m_94075_()Ljava/util/List;"
+      },
+      "mobius/sgvulkanite/mixin/ChunkTaskSorterAccessor": {
+        "queues": "f_140550_:Ljava/util/Map;"
+      },
+      "mobius/sgvulkanite/mixin/NoiseBaseHeightMixin": {
+        "getBaseHeight": "Lnet/minecraft/world/level/levelgen/NoiseBasedChunkGenerator;m_214096_(IILnet/minecraft/world/level/levelgen/Heightmap$Types;Lnet/minecraft/world/level/LevelHeightAccessor;Lnet/minecraft/world/level/levelgen/RandomState;)I"
+      },
+      "mobius/sgvulkanite/mixin/ChunkMapAccessor": {
+        "visibleChunkMap": "f_140130_:Lit/unimi/dsi/fastutil/longs/Long2ObjectLinkedOpenHashMap;",
+        "queueSorter": "f_140141_:Lnet/minecraft/server/level/ChunkTaskPriorityQueueSorter;",
+        "mainThreadExecutor": "f_140135_:Lnet/minecraft/util/thread/BlockableEventLoop;"
+      },
+      "mobius/sgvulkanite/mixin/BuildsCommandMixin": {
+        "performCommand": "Lnet/minecraft/commands/Commands;m_242674_(Lcom/mojang/brigadier/ParseResults;Ljava/lang/String;)I"
+      },
+      "mobius/sgvulkanite/mixin/worldgen/ImprovedNoiseAccessor": {
+        "p": "f_75324_:[B"
+      },
+      "mobius/sgvulkanite/mixin/worldgen/SurfaceSequenceMixin": {
+        "net.minecraft.world.level.levelgen.SurfaceRules$SequenceRule": "net/minecraft/world/level/levelgen/SurfaceRules$SequenceRule"
+      },
+      "mobius/sgvulkanite/mixin/UnloadQueueMixin": {
+        "processUnloads": "Lnet/minecraft/server/level/ChunkMap;m_140353_(Ljava/util/function/BooleanSupplier;)V"
+      },
+      "mobius/sgvulkanite/mixin/ChunkHolderInvoker": {
+        "addSaveDependency": "m_200416_(Ljava/lang/String;Ljava/util/concurrent/CompletableFuture;)V"
+      },
+      "mobius/sgvulkanite/mixin/LightTextureAccessor": {
+        "lightTexture": "f_109870_:Lnet/minecraft/client/renderer/texture/DynamicTexture;"
+      },
+      "mobius/sgvulkanite/mixin/WeightedBakedModelAccessor": {
+        "totalWeight": "f_119540_:I"
+      },
+      "mobius/sgvulkanite/paper/mixin/PaperPlayerListMixin": {
+        "placeNewPlayer": "Lnet/minecraft/server/players/PlayerList;m_11261_(Lnet/minecraft/network/Connection;Lnet/minecraft/server/level/ServerPlayer;)V"
+      },
+      "mobius/sgvulkanite/mixin/worldgen/Ap2Mixin": {
+        "net.minecraft.world.level.levelgen.DensityFunctions$Ap2": "net/minecraft/world/level/levelgen/DensityFunctions$Ap2"
+      },
+      "mobius/sgvulkanite/mixin/FogRendererMixin": {
+        "setupFog": "Lnet/minecraft/client/renderer/FogRenderer;m_234172_(Lnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/FogRenderer$FogMode;FZF)V"
+      },
+      "mobius/sgvulkanite/mixin/iris/VoxyCaptureMixin": {
+        "renderLevel": "Lnet/minecraft/client/renderer/LevelRenderer;m_109599_(Lcom/mojang/blaze3d/vertex/PoseStack;FJZLnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/GameRenderer;Lnet/minecraft/client/renderer/LightTexture;Lorg/joml/Matrix4f;)V"
+      },
+      "mobius/sgvulkanite/mixin/DecorationStructuresMixin": {
+        "applyBiomeDecoration": "Lnet/minecraft/world/level/chunk/ChunkGenerator;m_213609_(Lnet/minecraft/world/level/WorldGenLevel;Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/world/level/StructureManager;)V"
+      },
+      "mobius/sgvulkanite/paper/mixin/PaperRegistriesMixin": {
+        "freeze": "Lnet/minecraft/core/registries/BuiltInRegistries;m_257604_()V"
+      },
+      "mobius/sgvulkanite/mixin/ClientLevelMixin": {
+        "sendBlockUpdated": "Lnet/minecraft/client/multiplayer/ClientLevel;m_7260_(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;I)V",
+        "setSectionDirtyWithNeighbors": "Lnet/minecraft/client/multiplayer/ClientLevel;m_104793_(III)V",
+        "unload": "Lnet/minecraft/client/multiplayer/ClientLevel;m_104665_(Lnet/minecraft/world/level/chunk/LevelChunk;)V"
+      },
+      "mobius/sgvulkanite/mixin/BuildsExplosionMixin": {
+        "finalizeExplosion": "Lnet/minecraft/world/level/Explosion;m_46075_(Z)V"
+      },
+      "mobius/sgvulkanite/mixin/worldgen/PerlinNoiseAccessor": {
+        "amplitudes": "f_75391_:Lit/unimi/dsi/fastutil/doubles/DoubleList;",
+        "noiseLevels": "f_75390_:[Lnet/minecraft/world/level/levelgen/synth/ImprovedNoise;",
+        "lowestFreqInputFactor": "f_75393_:D",
+        "lowestFreqValueFactor": "f_75392_:D"
+      },
+      "mobius/sgvulkanite/paper/mixin/PaperServerMixin": {
+        "stopServer": "Lnet/minecraft/server/MinecraftServer;m_7041_()V",
+        "runServer": "Lnet/minecraft/server/MinecraftServer;m_130011_()V"
+      },
+      "mobius/sgvulkanite/mixin/ConsecutiveExecutorMixin": {
+        "registerForExecution": "Lnet/minecraft/util/thread/ProcessorMailbox;m_18760_()V"
+      },
+      "mobius/sgvulkanite/mixin/CompositeRenderTypeAccessor": {
+        "net.minecraft.client.renderer.RenderType$CompositeRenderType": "net/minecraft/client/renderer/RenderType$CompositeRenderType",
+        "state": "f_110511_:Lnet/minecraft/client/renderer/RenderType$CompositeState;"
+      },
+      "mobius/sgvulkanite/mixin/SpriteContentsAccessor": {
+        "originalImage": "f_243904_:Lcom/mojang/blaze3d/platform/NativeImage;"
+      },
+      "mobius/sgvulkanite/paper/mixin/PaperPayloadMixin": {
+        "handleCustomPayload": "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;m_7423_(Lnet/minecraft/network/protocol/game/ServerboundCustomPayloadPacket;)V"
+      },
+      "mobius/sgvulkanite/mixin/PlayerViewCullMixin": {
+        "prepareCullFrustum": "Lnet/minecraft/client/renderer/LevelRenderer;m_253210_(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/phys/Vec3;Lorg/joml/Matrix4f;)V"
+      },
+      "mobius/sgvulkanite/mixin/CloudDepthMixin": {
+        "renderClouds": "Lnet/minecraft/client/renderer/LevelRenderer;m_253054_(Lcom/mojang/blaze3d/vertex/PoseStack;Lorg/joml/Matrix4f;FDDD)V"
+      },
+      "mobius/sgvulkanite/mixin/worldgen/NoiseInterpolatorAccessor": {
+        "slice0": "f_188828_:[[D",
+        "slice1": "f_188829_:[[D"
+      },
+      "mobius/sgvulkanite/mixin/TextureAtlasSpritesAccessor": {
+        "texturesByName": "f_118264_:Ljava/util/Map;"
+      },
+      "mobius/sgvulkanite/mixin/CompositeStateAccessor": {
+        "cullState": "f_110582_:Lnet/minecraft/client/renderer/RenderStateShard$CullStateShard;",
+        "textureState": "f_110576_:Lnet/minecraft/client/renderer/RenderStateShard$EmptyTextureStateShard;"
+      },
+      "mobius/sgvulkanite/mixin/worldgen/SurfaceContextMixin": {
+        "net.minecraft.world.level.levelgen.SurfaceRules$Context": "net/minecraft/world/level/levelgen/SurfaceRules$Context"
+      },
+      "mobius/sgvulkanite/mixin/iris/DhCaptureMixin": {
+        "renderLevel": "Lnet/minecraft/client/renderer/LevelRenderer;m_109599_(Lcom/mojang/blaze3d/vertex/PoseStack;FJZLnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/GameRenderer;Lnet/minecraft/client/renderer/LightTexture;Lorg/joml/Matrix4f;)V"
+      },
+      "mobius/sgvulkanite/paper/mixin/PaperChunkUnloadMixin": {
+        "unload": "Lnet/minecraft/server/level/ServerLevel;m_8712_(Lnet/minecraft/world/level/chunk/LevelChunk;)V"
+      },
+      "mobius/sgvulkanite/mixin/BuildsChunkCacheMixin": {
+        "blockChanged": "Lnet/minecraft/server/level/ServerChunkCache;m_8450_(Lnet/minecraft/core/BlockPos;)V"
+      },
+      "mobius/sgvulkanite/mixin/ServerChunkCacheInvoker": {
+        "getChunkFutureMainThread": "m_8456_(IILnet/minecraft/world/level/chunk/ChunkStatus;Z)Ljava/util/concurrent/CompletableFuture;"
+      },
+      "mobius/sgvulkanite/mixin/BooleanStateShardAccessor": {
+        "net.minecraft.client.renderer.RenderStateShard$BooleanStateShard": "net/minecraft/client/renderer/RenderStateShard$BooleanStateShard",
+        "enabled": "f_110227_:Z"
+      },
+      "mobius/sgvulkanite/mixin/ServerLevelMixin": {
+        "structureManager": "Lnet/minecraft/server/level/ServerLevel;m_215010_()Lnet/minecraft/world/level/StructureManager;",
+        "onBlockStateChange": "Lnet/minecraft/server/level/ServerLevel;m_6559_(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;)V",
+        "onStructureStartsAvailable": "Lnet/minecraft/server/level/ServerLevel;m_196557_(Lnet/minecraft/world/level/chunk/ChunkAccess;)V"
+      },
+      "mobius/sgvulkanite/mixin/MinecraftAccessor": {
+        "authenticationService": "f_231338_:Lcom/mojang/authlib/yggdrasil/YggdrasilAuthenticationService;"
+      },
+      "mobius/sgvulkanite/mixin/LevelRendererMixin": {
+        "renderLevel": "Lnet/minecraft/client/renderer/LevelRenderer;m_109599_(Lcom/mojang/blaze3d/vertex/PoseStack;FJZLnet/minecraft/client/Camera;Lnet/minecraft/client/renderer/GameRenderer;Lnet/minecraft/client/renderer/LightTexture;Lorg/joml/Matrix4f;)V",
+        "Lnet/minecraft/client/renderer/LevelRenderer;renderChunkLayer(Lnet/minecraft/client/renderer/RenderType;Lcom/mojang/blaze3d/vertex/PoseStack;DDDLorg/joml/Matrix4f;)V": "Lnet/minecraft/client/renderer/LevelRenderer;m_172993_(Lnet/minecraft/client/renderer/RenderType;Lcom/mojang/blaze3d/vertex/PoseStack;DDDLorg/joml/Matrix4f;)V"
+      },
+      "mobius/sgvulkanite/mixin/ChunkAccessAccessor": {
+        "noiseChunk": "f_187605_:Lnet/minecraft/world/level/levelgen/NoiseChunk;"
+      },
+      "mobius/sgvulkanite/mixin/SpriteAnimationStateAccessor": {
+        "net.minecraft.client.renderer.texture.SpriteContents$Ticker": "net/minecraft/client/renderer/texture/SpriteContents$Ticker",
+        "subFrame": "f_244511_:I",
+        "frame": "f_244631_:I"
+      },
+      "mobius/sgvulkanite/mixin/worldgen/NormalNoiseAccessor": {
+        "valueFactor": "f_75373_:D",
+        "first": "f_75374_:Lnet/minecraft/world/level/levelgen/synth/PerlinNoise;",
+        "second": "f_75375_:Lnet/minecraft/world/level/levelgen/synth/PerlinNoise;"
+      },
+      "mobius/sgvulkanite/paper/mixin/PaperGameListenerMixin": {
+        "onDisconnect": "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;m_7026_(Lnet/minecraft/network/chat/Component;)V"
+      },
+      "mobius/sgvulkanite/mixin/BiomeManagerAccessor": {
+        "biomeZoomSeed": "f_47863_:J"
+      },
+      "mobius/sgvulkanite/mixin/EmptyTextureStateShardAccessor": {
+        "cutoutTexture": "m_142706_()Ljava/util/Optional;"
+      },
+      "mobius/sgvulkanite/mixin/BuildsPacketMixin": {
+        "handleUseItem": "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;m_5760_(Lnet/minecraft/network/protocol/game/ServerboundUseItemPacket;)V",
+        "handlePlayerAction": "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;m_7502_(Lnet/minecraft/network/protocol/game/ServerboundPlayerActionPacket;)V",
+        "handleUseItemOn": "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;m_6371_(Lnet/minecraft/network/protocol/game/ServerboundUseItemOnPacket;)V"
+      }
+    }
+  }
+}

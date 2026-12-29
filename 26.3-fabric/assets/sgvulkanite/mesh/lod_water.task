@@ -1,0 +1,218 @@
+
+
+layout(local_size_x = 32) in;
+
+layout(std430, binding = 0) readonly buffer Arena { uint words[]; };
+
+layout(std430, binding = 1) readonly buffer Refs { uint refs[]; };
+layout(std430, binding = 7) readonly buffer Pyramid { float hiz[]; };
+layout(std430, binding = 8) readonly buffer Frame {
+    mat4 viewProj;
+    mat4 prevViewProj;
+    ivec4 camBlock;
+    vec4 camFract;
+    ivec4 prevCamBlock;
+    vec4 prevFract;
+    vec4 screen;
+    ivec4 format;
+    mat4 viewProjHigh;
+    mat4 prevViewProjHigh;
+    vec4 cullCurve;
+};
+
+#ifdef MESH_VULKAN
+layout(push_constant) uniform Push {
+    uvec4 waterRun;
+};
+#else
+uniform uvec4 waterRun;
+#endif
+
+#include <sgvulkanite:watertask.glsl>
+
+float arcSin(float t) {
+    if (t >= 0.5) return sin(t);
+    float t2 = t * t;
+    return t * (1.0 - t2 / 6.0 * (1.0 - t2 / 20.0 * (1.0 - t2 / 42.0 * (1.0 - t2 / 72.0))));
+}
+
+float arcOneMinusCos(float t) {
+    if (t >= 0.5) return 1.0 - cos(t);
+    float t2 = t * t;
+    return 0.5 * t2 * (1.0 - t2 / 12.0 * (1.0 - t2 / 30.0 * (1.0 - t2 / 56.0 * (1.0 - t2 / 90.0))));
+}
+
+float arcSinc(float t) {
+    if (t >= 0.5) return sin(t) / t;
+    float t2 = t * t;
+    return 1.0 - t2 / 6.0 * (1.0 - t2 / 20.0 * (1.0 - t2 / 42.0 * (1.0 - t2 / 72.0)));
+}
+
+float arcOneMinusCosOverT(float t) {
+    if (t >= 0.5) return (1.0 - cos(t)) / t;
+    float t2 = t * t;
+    return 0.5 * t * (1.0 - t2 / 12.0 * (1.0 - t2 / 30.0 * (1.0 - t2 / 56.0 * (1.0 - t2 / 90.0))));
+}
+
+vec3 svfeLWSiyt(vec3 rel, out float theta, out vec2 dir) {
+    theta = 0.0;
+    dir = vec2(0.0);
+    if (cullCurve.x == 0.0) return rel;
+    vec2 o = sign(rel.xz) * max(abs(rel.xz) - cullCurve.y, 0.0);
+    float s = length(o);
+    if (s <= 0.0) return rel;
+    float radius = 0.5 / abs(cullCurve.x);
+    dir = o / s;
+    theta = s / radius;
+    float omc = arcOneMinusCos(theta);
+    vec3 bent;
+    float e = rel.y - cullCurve.z;
+    float fold = cullCurve.x < 0.0 ? smoothstep(0.0, 0.6, 3.14159265 - theta) : 1.0;
+    bent.xz = (rel.xz - o) * fold + dir * (s * arcSinc(theta) + sign(cullCurve.x) * e * arcSin(theta));
+    bent.y = e * (1.0 - omc) - sign(cullCurve.x) * s * arcOneMinusCosOverT(theta) + cullCurve.z;
+    return bent;
+}
+
+vec3 sObtjxgRYy(vec3 v, float theta, vec2 dir) {
+    if (theta <= 0.0) return v;
+    float a = dot(v.xz, dir);
+    float c = 1.0 - arcOneMinusCos(theta);
+    float s = sign(cullCurve.x) * arcSin(theta);
+    float along = a * c - v.y * s;
+    return vec3(v.x + dir.x * (along - a), v.y * c + a * s, v.z + dir.y * (along - a));
+}
+
+bool facing(uint face, vec3 plane) {
+    if (face == 0u) return plane.y > -2.0;
+    if (face == 1u) return plane.y < 2.0;
+    if (face == 2u) return plane.z > -2.0;
+    if (face == 3u) return plane.z < 2.0;
+    if (face == 4u) return plane.x > -2.0;
+    return plane.x < 2.0;
+}
+
+float sWIenKCGqO(vec2 mn, vec2 mx) {
+    vec2 last = screen.xy - 1.0;
+    mn = clamp(mn, vec2(0.0), last);
+    mx = clamp(mx, vec2(0.0), last);
+    float size = max(mx.x - mn.x, mx.y - mn.y);
+    int level = clamp(int(ceil(log2(max(size, 1.0)))), 1, int(screen.z));
+    int w = (int(screen.x) + 1) >> 1;
+    int h = (int(screen.y) + 1) >> 1;
+    int offset = 0;
+    for (int l = 1; l < level; l++) {
+        offset += w * h;
+        w = (w + 1) >> 1;
+        h = (h + 1) >> 1;
+    }
+    ivec2 a = min(ivec2(mn) >> level, ivec2(w - 1, h - 1));
+    ivec2 c = min(ivec2(mx) >> level, ivec2(w - 1, h - 1));
+    return min(min(hiz[offset + a.y * w + a.x], hiz[offset + a.y * w + c.x]), min(hiz[offset + c.y * w + a.x], hiz[offset + c.y * w + c.x]));
+}
+
+vec4 sNGHNZWPbe(ivec3 base, vec3 rest, mat4 m, mat4 hi) {
+    if (max(max(abs(base.x), abs(base.y)), abs(base.z)) < 16384) return m * vec4(vec3(base) + rest, 1.0);
+    ivec3 big = (base >> 14) << 14;
+    vec4 coarse = vec4(vec3(big), 0.0);
+    return hi * coarse + (m - hi) * coarse + m * vec4(vec3(base - big) + rest, 1.0);
+}
+
+
+bool shows(uvec4 q) {
+    uint w2 = q.z;
+    int y = int(w2 & 0x3FFFu) - 4096;
+    uint face = (w2 >> 14) & 7u;
+    float width = float((w2 >> 17) & 31u) + 1.0;
+    float height = float((w2 >> 22) & 31u) + 1.0;
+    float stride = float(1u << ((w2 >> 27) & 31u));
+    float a = width * stride;
+    float b = height * (face < 2u ? stride : 1.0);
+    ivec3 at = ivec3(int(q.x << 1u) >> 1, y, int(q.y)) - camBlock.xyz;
+    vec3 base = -camFract.xyz;
+    vec3 c[8];
+    vec3 lo, hi;
+    if (face < 2u) {
+        lo = base + vec3(0.0, -1.0, 0.0);
+        hi = base + vec3(a, 1.0, b);
+    } else if (face < 4u) {
+        lo = base + vec3(0.0, -1.0, face == 3u ? stride : 0.0);
+        hi = base + vec3(a, b + 1.0, face == 3u ? stride : 0.0);
+    } else {
+        lo = base + vec3(face == 5u ? stride : 0.0, -1.0, 0.0);
+        hi = base + vec3(face == 5u ? stride : 0.0, b + 1.0, a);
+    }
+    for (int i = 0; i < 8; i++) {
+        c[i] = vec3((i & 1) != 0 ? hi.x : lo.x, (i & 2) != 0 ? hi.y : lo.y, (i & 4) != 0 ? hi.z : lo.z);
+    }
+    vec3 facingPoint = vec3(at) + base;
+    if (cullCurve.x != 0.0) {
+        float t;
+        vec2 d;
+        vec3 bentCorner = svfeLWSiyt(vec3(at) - camFract.xyz, t, d);
+        facingPoint = sObtjxgRYy(bentCorner, t, d);
+        vec3 flat0 = vec3(at);
+        for (int i = 0; i < 8; i++) {
+            c[i] = svfeLWSiyt(flat0 + c[i], t, d);
+        }
+        at = ivec3(0);
+    }
+    bool nearBoth = format.w != 0 && all(lessThan(abs(at.xz), ivec2(format.w)));
+    if (!facing(face, facingPoint) && !nearBoth) return false;
+    vec4 p[8];
+    for (int i = 0; i < 8; i++) {
+        p[i] = sNGHNZWPbe(at, c[i], viewProj, viewProjHigh);
+        if (p[i].w <= 0.05) return true;
+    }
+    bool outside = true;
+    for (int i = 0; i < 8 && outside; i++) outside = p[i].x < -p[i].w;
+    if (outside) return false;
+    outside = true;
+    for (int i = 0; i < 8 && outside; i++) outside = p[i].x > p[i].w;
+    if (outside) return false;
+    outside = true;
+    for (int i = 0; i < 8 && outside; i++) outside = p[i].y < -p[i].w;
+    if (outside) return false;
+    outside = true;
+    for (int i = 0; i < 8 && outside; i++) outside = p[i].y > p[i].w;
+    if (outside) return false;
+    vec2 mn = vec2(1e30);
+    vec2 mx = vec2(-1e30);
+    float nearest = -1e30;
+    for (int i = 0; i < 8; i++) {
+        vec2 s = (p[i].xy / p[i].w * 0.5 + 0.5) * screen.xy;
+        mn = min(mn, s);
+        mx = max(mx, s);
+        nearest = max(nearest, p[i].z / p[i].w);
+    }
+
+
+    if (waterRun.z == 1u && (ceil(mn.x - 0.5) > floor(mx.x - 0.5) || ceil(mn.y - 0.5) > floor(mx.y - 0.5))) return false;
+    if (waterRun.w == 0u || mx.x < 0.0 || mx.y < 0.0 || mn.x > screen.x || mn.y > screen.y) return true;
+    return nearest >= sWIenKCGqO(mn, mx);
+}
+
+void main() {
+    uint lane = gl_LocalInvocationID.x;
+    uint pair = gl_WorkGroupID.y * 65535u + gl_WorkGroupID.x;
+    uint r = pair * 2u + (lane >> 4);
+    uint ref = r < waterRun.y ? refs[waterRun.x + r] : 0u;
+    uint inChunk = lane & 15u;
+    bool have = inChunk < (ref & 127u);
+    bool keep = false;
+    if (have) {
+        uint at = ((ref >> 7) + inChunk) * 4u;
+        uvec4 q = uvec4(words[at], words[at + 1u], words[at + 2u], words[at + 3u]);
+        keep = waterRun.z == 0u || shows(q);
+    }
+    uvec4 ballot = subgroupBallot(keep);
+    uint kept = subgroupBallotBitCount(ballot);
+    if (subgroupElect()) {
+        uint first = waterRun.x + pair * 2u;
+        payload.start0 = first < waterRun.x + waterRun.y ? refs[first] >> 7 : 0u;
+        payload.start1 = first + 1u < waterRun.x + waterRun.y ? refs[first + 1u] >> 7 : 0u;
+        payload.mask = ballot.x;
+        payload.count = kept;
+    }
+    TASK_BARRIER();
+    TASK_EMIT((kept + 15u) / 16u);
+}

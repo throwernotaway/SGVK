@@ -1,0 +1,22 @@
+{
+    "required": false,
+    "package": "mobius.sgvulkanite.mixin.worldgen",
+    "plugin": "mobius.sgvulkanite.mixin.worldgen.WorldgenMixins",
+    "compatibilityLevel": "JAVA_17",
+    "mixins": [
+        "StructurePaletteMixin",
+        "Ap2Mixin",
+        "SurfaceContextMixin",
+        "SurfaceSequenceMixin",
+        "NoiseChunkMixin",
+        "NoiseInterpolatorAccessor",
+        "PerlinNoiseAccessor",
+        "NormalNoiseAccessor",
+        "ImprovedNoiseAccessor",
+        "BlendedNoiseAccessor"
+    ],
+    "injectors": {
+        "defaultRequire": 1
+    },
+    "refmap": "sgvulkanite.refmap.json"
+}

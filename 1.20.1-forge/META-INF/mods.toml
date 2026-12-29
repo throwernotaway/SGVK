@@ -1,0 +1,34 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "ARR"
+
+[[mods]]
+modId = "sgvulkanite"
+version = "0.1.0+mc1.20.1-forge"
+displayName = "SeedGen Vulkanite"
+authors = "Möbius"
+logoFile = "assets/sgvulkanite/icon.png"
+description = '''Extremely fast terrain generator using SeedGen, intended to be compatible with any and all terrain mods, rendered extremely efficiently with correct block textures and models.'''
+
+[[dependencies.sgvulkanite]]
+modId = "forge"
+mandatory = true
+versionRange = "[47,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.sgvulkanite]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.20.1]"
+ordering = "NONE"
+side = "BOTH"
+
+# embeddium (sodium for forge) is required on clients: our settings live in its video settings. checked at the client start (a
+# mandatory dependency here would hold dedicated servers back too)
+[[dependencies.sgvulkanite]]
+modId = "embeddium"
+mandatory = false
+versionRange = "*"
+ordering = "NONE"
+side = "CLIENT"

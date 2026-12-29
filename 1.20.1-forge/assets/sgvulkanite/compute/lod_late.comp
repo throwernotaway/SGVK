@@ -1,0 +1,197 @@
+#version 450
+layout(local_size_x = 64) in;
+
+layout(std430, binding = 0) readonly buffer Deferred { uvec4 deferredQuads[]; };
+layout(std430, binding = 1) readonly buffer DeferredJob { uint deferredJobs[]; };
+layout(std430, binding = 2) writeonly buffer Visible { uvec4 visible[]; };
+layout(std430, binding = 3) buffer Args { uint indexCount; uint instanceCount; uint firstIndex; int vertexOffset; uint firstInstance; uint used; uint capacity; uint deferred; uint deferredCapacity; uint failFacing; uint failFrustum; uint failPixel; uint candidates; uint groupWaited; };
+
+layout(std430, binding = 4) buffer Args2 { uint indexCount2; uint instanceCount2; uint firstIndex2; int vertexOffset2; uint firstInstance2; };
+layout(std430, binding = 5) buffer Flags { uint flags[]; };
+layout(std430, binding = 6) readonly buffer Pyramid { float hiz[]; };
+layout(std430, binding = 7) readonly buffer Frame {
+    mat4 viewProj;
+    mat4 prevViewProj;
+    ivec4 camBlock;
+    vec4 camFract;
+    ivec4 prevCamBlock;
+    vec4 prevFract;
+    vec4 screen;
+    ivec4 format;
+    mat4 viewProjHigh;
+    mat4 prevViewProjHigh;
+
+    vec4 curve;
+};
+
+
+
+float arcSin(float t) {
+    if (t >= 0.5) return sin(t);
+    float t2 = t * t;
+    return t * (1.0 - t2 / 6.0 * (1.0 - t2 / 20.0 * (1.0 - t2 / 42.0 * (1.0 - t2 / 72.0))));
+}
+
+float arcOneMinusCos(float t) {
+    if (t >= 0.5) return 1.0 - cos(t);
+    float t2 = t * t;
+    return 0.5 * t2 * (1.0 - t2 / 12.0 * (1.0 - t2 / 30.0 * (1.0 - t2 / 56.0 * (1.0 - t2 / 90.0))));
+}
+
+
+float arcSinc(float t) {
+    if (t >= 0.5) return sin(t) / t;
+    float t2 = t * t;
+    return 1.0 - t2 / 6.0 * (1.0 - t2 / 20.0 * (1.0 - t2 / 42.0 * (1.0 - t2 / 72.0)));
+}
+
+float arcOneMinusCosOverT(float t) {
+    if (t >= 0.5) return (1.0 - cos(t)) / t;
+    float t2 = t * t;
+    return 0.5 * t * (1.0 - t2 / 12.0 * (1.0 - t2 / 30.0 * (1.0 - t2 / 56.0 * (1.0 - t2 / 90.0))));
+}
+
+
+
+vec3 srSbHinHzZ(vec3 rel, out float theta, out vec2 dir) {
+    theta = 0.0;
+    dir = vec2(0.0);
+    if (curve.x == 0.0) return rel;
+    vec2 o = sign(rel.xz) * max(abs(rel.xz) - curve.y, 0.0);
+    float s = length(o);
+    if (s <= 0.0) return rel;
+    float radius = 0.5 / abs(curve.x);
+    dir = o / s;
+    theta = s / radius;
+    float omc = arcOneMinusCos(theta);
+    vec3 bent;
+
+    float e = rel.y - curve.z;
+    float fold = curve.x < 0.0 ? smoothstep(0.0, 0.6, 3.14159265 - theta) : 1.0;
+    bent.xz = (rel.xz - o) * fold + dir * (s * arcSinc(theta) + sign(curve.x) * e * arcSin(theta));
+    bent.y = e * (1.0 - omc) - sign(curve.x) * s * arcOneMinusCosOverT(theta) + curve.z;
+    return bent;
+}
+
+
+vec3 sBruBLRoMm(vec3 v, float theta, vec2 dir) {
+    if (theta <= 0.0) return v;
+    float a = dot(v.xz, dir);
+    float c = 1.0 - arcOneMinusCos(theta);
+    float s = sign(curve.x) * arcSin(theta);
+    float along = a * c - v.y * s;
+    return vec3(v.x + dir.x * (along - a), v.y * c + a * s, v.z + dir.y * (along - a));
+}
+
+
+
+vec4 sRosJaQhDC(ivec3 base, vec3 rest, mat4 m, mat4 hi) {
+    if (max(max(abs(base.x), abs(base.y)), abs(base.z)) < 16384) return m * vec4(vec3(base) + rest, 1.0);
+    ivec3 big = (base >> 14) << 14;
+    vec4 coarse = vec4(vec3(big), 0.0);
+    return hi * coarse + (m - hi) * coarse + m * vec4(vec3(base - big) + rest, 1.0);
+}
+
+
+float sbgKdWcsMa(vec2 mn, vec2 mx) {
+    vec2 last = screen.xy - 1.0;
+    mn = clamp(mn, vec2(0.0), last);
+    mx = clamp(mx, vec2(0.0), last);
+    float size = max(mx.x - mn.x, mx.y - mn.y);
+    int level = clamp(int(ceil(log2(max(size, 1.0)))), 1, int(screen.z));
+    int w = (int(screen.x) + 1) >> 1;
+    int h = (int(screen.y) + 1) >> 1;
+    int offset = 0;
+    for (int l = 1; l < level; l++) {
+        offset += w * h;
+        w = (w + 1) >> 1;
+        h = (h + 1) >> 1;
+    }
+    ivec2 a = min(ivec2(mn) >> level, ivec2(w - 1, h - 1));
+    ivec2 c = min(ivec2(mx) >> level, ivec2(w - 1, h - 1));
+    return min(min(hiz[offset + a.y * w + a.x], hiz[offset + a.y * w + c.x]), min(hiz[offset + c.y * w + a.x], hiz[offset + c.y * w + c.x]));
+}
+
+bool shows(uvec4 q) {
+    uint w2 = q.z;
+    int y = int(w2 & 0x3FFFu) - 4096;
+    uint face = (w2 >> 14) & 7u;
+    float width = float((w2 >> 17) & 31u) + 1.0;
+    float height = float((w2 >> 22) & 31u) + 1.0;
+    float stride = float(1u << ((w2 >> 27) & 31u));
+    float a = width * stride;
+    float b = height * (face < 2u ? stride : 1.0);
+    ivec3 at = ivec3(int(q.x << 1u) >> 1, y, int(q.y)) - camBlock.xyz;
+    vec3 base = -camFract.xyz;
+    vec3 c0, c1, c2, c3;
+    if (face < 2u) {
+        c0 = base; c1 = base + vec3(a, 0, 0); c2 = base + vec3(a, 0, b); c3 = base + vec3(0, 0, b);
+    } else if (face < 4u) {
+        vec3 p = base + vec3(0, 0, face == 3u ? stride : 0.0);
+        c0 = p; c1 = p + vec3(a, 0, 0); c2 = p + vec3(a, b, 0); c3 = p + vec3(0, b, 0);
+    } else {
+        vec3 p = base + vec3(face == 5u ? stride : 0.0, 0, 0);
+        c0 = p; c1 = p + vec3(0, 0, a); c2 = p + vec3(0, b, a); c3 = p + vec3(0, b, 0);
+    }
+
+    if (curve.x != 0.0) {
+        float t;
+        vec2 d;
+        vec3 flat0 = vec3(at);
+        c0 = srSbHinHzZ(flat0 + c0, t, d);
+        c1 = srSbHinHzZ(flat0 + c1, t, d);
+        c2 = srSbHinHzZ(flat0 + c2, t, d);
+        c3 = srSbHinHzZ(flat0 + c3, t, d);
+        at = ivec3(0);
+    }
+    vec4 p0 = sRosJaQhDC(at, c0, viewProj, viewProjHigh);
+    vec4 p1 = sRosJaQhDC(at, c1, viewProj, viewProjHigh);
+    vec4 p2 = sRosJaQhDC(at, c2, viewProj, viewProjHigh);
+    vec4 p3 = sRosJaQhDC(at, c3, viewProj, viewProjHigh);
+    if (p0.w > 0.05 && p1.w > 0.05 && p2.w > 0.05 && p3.w > 0.05) {
+        vec2 s0 = (p0.xy / p0.w * 0.5 + 0.5) * screen.xy;
+        vec2 s1 = (p1.xy / p1.w * 0.5 + 0.5) * screen.xy;
+        vec2 s2 = (p2.xy / p2.w * 0.5 + 0.5) * screen.xy;
+        vec2 s3 = (p3.xy / p3.w * 0.5 + 0.5) * screen.xy;
+        vec2 mn = min(min(s0, s1), min(s2, s3));
+        vec2 mx = max(max(s0, s1), max(s2, s3));
+        float nearest = max(max(p0.z / p0.w, p1.z / p1.w), max(p2.z / p2.w, p3.z / p3.w));
+        if (nearest < sbgKdWcsMa(mn, mx)) return false;
+    }
+    return true;
+}
+
+shared uint groupCount;
+shared uint groupBase;
+
+void main() {
+    uint first = (gl_WorkGroupID.y * 65535u + gl_WorkGroupID.x) * 64u;
+    uint count = min(deferred, deferredCapacity);
+    if (first >= count) return;
+    if (gl_LocalInvocationID.x == 0u) groupCount = 0u;
+    barrier();
+    uint i = first + gl_LocalInvocationID.x;
+    uvec4 q = uvec4(0u);
+    bool draw = false;
+    if (i < count) {
+        q = deferredQuads[i];
+        draw = shows(q);
+    }
+    uint at = 0u;
+    if (draw) at = atomicAdd(groupCount, 1u);
+    barrier();
+    if (gl_LocalInvocationID.x == 0u && groupCount > 0u) {
+        uint base = atomicAdd(used, groupCount);
+        groupBase = base;
+        uint fits = base >= capacity ? 0u : min(groupCount, capacity - base);
+        if (fits > 0u) atomicAdd(indexCount2, fits * 6u);
+    }
+    barrier();
+    if (draw) {
+        uint slot = groupBase + at;
+        if (slot < capacity) {
+            visible[slot] = q;
+            flags[deferredJobs[i] & 0x7FFFFFFFu] = 1u;
+        }
+    }
+}

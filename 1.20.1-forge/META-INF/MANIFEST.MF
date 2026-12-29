@@ -1,0 +1,7 @@
+Manifest-Version: 1.0
+MixinConfigs: sgvulkanite.mixins.json,sgvulkanite.sodium.mixins.json,sgv
+ ulkanite.worldgen.mixins.json,sgvulkanite.iris.mixins.json,sgvulkanite.
+ c2me.mixins.json
+SGVK-Distribution-ID: 1ea8a5de3bd3783bf7cda8a0faa1a91c
+SGVK-Notice: META-INF/SGVK-PRE-RELEASE.txt
+

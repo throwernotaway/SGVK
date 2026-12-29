@@ -1,0 +1,24 @@
+{
+    "required": false,
+    "package": "mobius.sgvulkanite.mixin.iris",
+    "compatibilityLevel": "JAVA_17",
+    "plugin": "mobius.sgvulkanite.mixin.iris.IrisMixins",
+    "client": [
+        "DhCaptureMixin",
+        "DhCompatMixin",
+        "DhMacrosMixin",
+        "DhPipelineMixin",
+        "VoxyCaptureMixin",
+        "VoxyCustomUniformsAccessor",
+        "VoxyMacrosMixin",
+        "VoxyPipelineMixin",
+        "VoxyProgramSetMixin",
+        "VoxySamplersMixin",
+        "VoxySourceNamesMixin",
+        "VoxyUniformsMixin"
+    ],
+    "injectors": {
+        "defaultRequire": 1
+    },
+    "refmap": "sgvulkanite.refmap.json"
+}

@@ -1,0 +1,20 @@
+#version 450
+
+
+layout(local_size_x = 8, local_size_y = 8) in;
+
+layout(std430, binding = 0) buffer Pyramid { float hiz[]; };
+
+layout(push_constant) uniform Push {
+    ivec4 src;
+    ivec4 dst;
+};
+
+void main() {
+    ivec2 at = ivec2(gl_GlobalInvocationID.xy);
+    if (at.x >= dst.y || at.y >= dst.z) return;
+    ivec2 a = at * 2;
+    ivec2 b = min(a + 1, ivec2(src.y - 1, src.z - 1));
+    float v = min(min(hiz[src.x + a.y * src.y + a.x], hiz[src.x + a.y * src.y + b.x]), min(hiz[src.x + b.y * src.y + a.x], hiz[src.x + b.y * src.y + b.x]));
+    hiz[dst.x + at.y * dst.y + at.x] = v;
+}

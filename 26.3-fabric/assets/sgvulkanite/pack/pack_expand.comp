@@ -1,0 +1,50 @@
+#version 450
+
+layout(local_size_x = 64) in;
+
+layout(std430, binding = 0) readonly buffer Quads { uvec4 quads[]; };
+layout(std430, binding = 1) readonly buffer Models { uvec4 models[]; };
+layout(std430, binding = 2) readonly buffer Biomes { uvec4 biomes[]; };
+
+layout(std430, binding = 3) readonly buffer Blocks { uint blocks[]; };
+layout(std430, binding = 4) readonly buffer Masks { uvec4 masks[]; };
+
+layout(std430, binding = 5) readonly buffer Vanilla { uint vanillaWords[]; };
+layout(std430, binding = 6) writeonly buffer Out { uint outWords[]; };
+
+layout(std430, binding = 7) readonly buffer Args { uint args[]; };
+
+#ifdef PACK_MODELS
+layout(std430, binding = 8) readonly buffer ModelQuads { uvec4 modelQuads[]; };
+layout(binding = 9) uniform sampler2D TintMask;
+uvec4 modelQuadAt(int i) { return modelQuads[i]; }
+#else
+layout(binding = 8) uniform sampler2D TintMask;
+#endif
+
+layout(push_constant) uniform Push {
+    ivec4 camBlock;
+    vec4 camFract;
+    ivec4 maskOrigin;
+    ivec4 job;
+    vec4 curve;
+    vec4 modelFar;
+};
+
+
+
+#define VOXY_LAYOUT (job.w == 2 || job.w == 3)
+
+#define CAMERA_BLOCK camBlock
+#define CAMERA_FRACT camFract
+#define MASK_ORIGIN maskOrigin
+#define CURVE curve
+#define MODEL_FAR modelFar
+
+uvec4 quadAt(int i) { return quads[i]; }
+uvec4 modelAt(int i) { return models[i]; }
+uvec4 biomeAt(int i) { return biomes[i]; }
+uint blockAt(int i) { return blocks[i]; }
+uvec4 maskAt(int i) { return masks[i]; }
+uint vanillaAt(int i) { return (vanillaWords[i >> 2] >> (uint(i & 3) * 8u)) & 255u; }
+float tintAt(ivec2 tile) { return texelFetch(TintMask, tile, 4).r; }

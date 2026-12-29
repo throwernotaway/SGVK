@@ -1,0 +1,17 @@
+{
+  "required": false,
+  "package": "mobius.sgvulkanite.mixin.sodium",
+  "plugin": "mobius.sgvulkanite.mixin.sodium.SodiumMixins",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "DefaultFluidRendererMixin",
+    "RenderSectionManagerMixin",
+    "UniformBufferManagerMixin",
+    "VisibleChunkCollectorMixin",
+    "RenderRegionManagerMixin",
+    "RenderRegionMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

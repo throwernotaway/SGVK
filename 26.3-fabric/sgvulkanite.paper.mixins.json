@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "package": "mobius.sgvulkanite.paper.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "PaperServerMixin",
+    "PaperTickMixin",
+    "FoliaTickMixin",
+    "PaperRegistriesMixin",
+    "PaperChunkUnloadMixin",
+    "PaperPlayerListMixin",
+    "PaperGameListenerMixin",
+    "PaperPayloadMixin",
+    "PaperChunkLoadMixin",
+    "PaperFeatureOrderMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "plugin": "mobius.sgvulkanite.paper.mixin.PaperMixins"
+}

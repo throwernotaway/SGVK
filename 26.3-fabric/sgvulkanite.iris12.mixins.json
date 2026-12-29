@@ -1,0 +1,13 @@
+{
+	"required": false,
+	"package": "mobius.sgvulkanite.mixin.iris12",
+	"compatibilityLevel": "JAVA_25",
+	"plugin": "mobius.sgvulkanite.mixin.iris12.Iris12Mixins",
+	"client": [
+		"Voxy12PipelineMixin",
+		"Voxy12SamplersMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

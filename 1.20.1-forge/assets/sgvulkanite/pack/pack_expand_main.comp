@@ -1,0 +1,39 @@
+
+void main() {
+    int index = int((gl_WorkGroupID.y * gl_NumWorkGroups.x + gl_WorkGroupID.x) * 64u + gl_LocalInvocationID.x);
+    int count = job.y >= 0 ? job.y : int(args[5]) * 4;
+    int out0 = job.z + index;
+    if (index >= count || out0 >= camBlock.w) return;
+    PackVertex v;
+    packVertex(job.x + index, v);
+
+
+    int words = job.w == 0 ? 13 : 12;
+    if (job.w == 1) {
+
+
+        uint id = v.entity & 0xFFFFu;
+        if (id < 32512u && v.normal != 0u) {
+            v.color = (v.color & 0x00FFFFFFu) | (id & 255u) << 24;
+            v.normal = (v.normal & 0x00FFFFFFu) | (uint(-(1 + int(id >> 8))) & 255u) << 24;
+        }
+    }
+    int at = out0 * words;
+    outWords[at] = floatBitsToUint(v.position.x);
+    outWords[at + 1] = floatBitsToUint(v.position.y);
+    outWords[at + 2] = floatBitsToUint(v.position.z);
+    outWords[at + 3] = v.color;
+    outWords[at + 4] = floatBitsToUint(v.uv0.x);
+    outWords[at + 5] = floatBitsToUint(v.uv0.y);
+    outWords[at + 6] = v.uv2;
+    outWords[at + 7] = v.normal;
+    int next = at + 8;
+    if (job.w == 0) {
+        outWords[next] = v.entity;
+        next++;
+    }
+    outWords[next] = floatBitsToUint(v.midTex.x);
+    outWords[next + 1] = floatBitsToUint(v.midTex.y);
+    outWords[next + 2] = v.tangent;
+    outWords[next + 3] = v.midBlock;
+}

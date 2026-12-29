@@ -1,0 +1,19 @@
+{
+    "required": false,
+    "package": "mobius.sgvulkanite.mixin.sodium",
+    "plugin": "mobius.sgvulkanite.mixin.sodium.SodiumMixins",
+    "compatibilityLevel": "JAVA_17",
+    "client": [
+        "DefaultFluidRendererMixin",
+        "DefaultShaderInterfaceMixin",
+        "ShaderLoaderMixin",
+        "SodiumOptionsGuiAccess",
+        "SodiumOptionsGuiMixin",
+        "RenderSectionManagerMixin",
+        "VisibleChunkCollectorMixin"
+    ],
+    "injectors": {
+        "defaultRequire": 1
+    },
+    "refmap": "sgvulkanite.refmap.json"
+}
