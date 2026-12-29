@@ -1,16 +1,18 @@
-# SGVK decomp, server downloads removed
+# SeedGen Vulkanite (SGVK) 0.1.0 — Decompiled Source (Server Downloads Removed)
 
-Decompiled source of SeedGen Vulkanite (SGVK) 0.1.0 by Möbius, with one feature cut out for safety. This is a changed copy, not the author's own release. There are no jars in here, only source to read.
+Decompiled source code of **SeedGen Vulkanite (SGVK) 0.1.0** by Möbius for **Minecraft 1.20.1 (Forge)** and **Minecraft 26.3 (Fabric)**, with the server-side mod download feature removed for safety.
+
+This is a modified, source-only decompilation—not the author's official release. There are no `.jar` files or build scripts in this repository; it is strictly for reading and inspecting the code.
 
 ## Why it is gutted
 
-In the original, a server could put mod jars on a player's PC with one click:
+In the original December 2026 pre-release, a server could put mod jars on a player's PC with one click:
 
 1. The server said you were missing mods, and chat showed an `[Install]` button.
 2. Clicking it got the jars from Modrinth or CurseForge, or from the server itself when they were not found there.
 3. They were copied into your `mods` folder and ran the next time the game started.
 
-A bad server could have used that to run anything it liked on your PC:
+A malicious server could have used that to run anything it liked on your PC:
 
 - The server picked the names you saw and the hashes its own files were checked against, so any jar could be offered under any name.
 - The file name was not checked, so a jar could land outside the `mods` folder or replace one you already had.
